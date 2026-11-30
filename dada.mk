@@ -52,3 +52,10 @@ PRODUCT_COPY_FILES += \
 
 # Use the retained sun profiles rather than the generic V1_0 profile set.
 PRODUCT_PRODUCT_PROPERTIES += media.settings.xml=/vendor/etc/media_profiles_sun.xml
+
+# Select only the cnb MMTEL client. The stock vendor provides both IImsRadio slots.
+PRODUCT_SOONG_NAMESPACES += vendor/qcom/common/system/telephony
+PRODUCT_PACKAGES += ims TelephonyResDada
+PRODUCT_COPY_FILES += \
+    device/xiaomi/dada/ims/permissions.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-ims.xml \
+    vendor/qcom/common/system/telephony/proprietary/system_ext/lib64/libSurfaceUtil_jni.so:$(TARGET_COPY_OUT_SYSTEM_EXT)/lib64/libSurfaceUtil_jni.so
