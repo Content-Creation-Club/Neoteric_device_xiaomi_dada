@@ -44,3 +44,7 @@ PRODUCT_BUILD_CACHE_IMAGE := false
 
 PRODUCT_PACKAGES += WifiResDada
 PRODUCT_PACKAGES += FrameworkResDada
+
+PRODUCT_COPY_FILES += \
+    device/xiaomi/dada/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946682710401939.xml \
+    device/xiaomi/dada/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630947212918452371.xml
