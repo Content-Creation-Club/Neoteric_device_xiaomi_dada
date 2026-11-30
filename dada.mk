@@ -48,3 +48,6 @@ PRODUCT_PACKAGES += FrameworkResDada
 PRODUCT_COPY_FILES += \
     device/xiaomi/dada/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946682710401939.xml \
     device/xiaomi/dada/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630947212918452371.xml
+
+# Use the retained sun profiles rather than the generic V1_0 profile set.
+PRODUCT_PRODUCT_PROPERTIES += media.settings.xml=/vendor/etc/media_profiles_sun.xml
