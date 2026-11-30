@@ -1,4 +1,5 @@
 <resources>
     <bool name="config_wifiAllowMultipleNetworksOnSameAwareNdi">true</bool>
     <bool name="config_wifiEnableApfOnNonPrimarySta">true</bool>
+    <bool name="config_wifiMultiStaMultiInternetConcurrencyEnabled">true</bool>
 </resources>
