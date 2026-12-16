@@ -1,7 +1,0 @@
-<resources>
-    <!-- Device capability only; the carrier still controls provisioning. -->
-    <bool name="config_device_volte_available">true</bool>
-    <!-- The product does not ship the QTI video media or IWLAN client stacks. -->
-    <bool name="config_device_vt_available">false</bool>
-    <bool name="config_device_wfc_ims_available">false</bool>
-</resources>

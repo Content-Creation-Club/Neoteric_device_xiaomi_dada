@@ -1,8 +1,0 @@
-<resources>
-    <!-- Native 1200 x 2670 panel coordinates. The framework derives its
-         bounding rectangle and landscape bar height from these resources. -->
-    <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -34 V 140 H 34 V 0 H 0 Z</string>
-    <dimen name="rounded_corner_radius">134px</dimen>
-    <dimen name="status_bar_height_default">140px</dimen>
-    <dimen name="status_bar_height_portrait">140px</dimen>
-</resources>

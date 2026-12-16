@@ -16,7 +16,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 BOARD_AVB_ENABLE := true
 USE_XML_AUDIO_POLICY_CONF := 1
 
-# OS4.0.4.0.XOCCNXM mounts these as separate EROFS logical partitions.
+# The stock fstab mounts these as separate EROFS logical partitions.
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
@@ -30,6 +30,7 @@ BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_ODM := odm
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/xiaomi/dada/sepolicy/system_ext/private
 TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+
+include hardware/xiaomi/dada/BoardConfig.mk

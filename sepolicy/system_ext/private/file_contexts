@@ -1,2 +1,0 @@
-/dev/audio-policy(/.*)?                                      u:object_r:audio_policy_config_file:s0
-/(system_ext|system/system_ext)/bin/qspmsvc                    u:object_r:vendor_perfservice_exec:s0

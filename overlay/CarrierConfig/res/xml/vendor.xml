@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<carrier_config_list>
-    <carrier_config cid="1435" name="China Mobile">
-        <boolean name="carrier_volte_available_bool" value="true" />
-    </carrier_config>
-</carrier_config_list>

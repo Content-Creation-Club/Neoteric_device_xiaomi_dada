@@ -1,2 +1,0 @@
-# QTI's system policy registers both Binder services in vendor_perfservice.
-hal_client_domain(vendor_perfservice, vendor_hal_qspmhal)

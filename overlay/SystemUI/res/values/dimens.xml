@@ -1,4 +1,0 @@
-<resources>
-    <!-- Half the panel's 134px corner radius; keep the cutout and bar height intact. -->
-    <dimen name="rounded_corner_content_padding">67px</dimen>
-</resources>
