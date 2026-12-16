@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dualAmbientLight>
+    <assistSensor stringType="xiaomi.sensor.back_lux" fallbackType="33171055"
+        wakeUp="false" rateMs="250" />
+    <torchGuard enabled="true" lensFacing="back" cooldownMs="1800" treatUnavailableAsTorch="true" />
+</dualAmbientLight>
