@@ -1,0 +1,1 @@
+-keep public class me.sandai.charging.ChargingActivity$Page { public <init>(); }

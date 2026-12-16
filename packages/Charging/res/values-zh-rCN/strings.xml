@@ -1,0 +1,19 @@
+<!-- Copyright (C) 2026 YorokobiMaster; SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="loading">正在读取设备状态…</string>
+    <string name="rejected">未能确认更改，请检查当前状态。</string>
+    <string name="charging">充电与反向供电</string>
+    <string name="charging_summary">充电上限、智能旁路、无线反向充电</string>
+    <string name="limit">充电上限 80%</string>
+    <string name="limit_summary">由电池控制器在电量达到 80% 时暂停充电，重启后保留。</string>
+    <string name="bypass">智能旁路充电</string>
+    <string name="bypass_summary">有线供电时，按应用、温度与电量减少充入电池的电流。重启后关闭。</string>
+    <string name="votes_unavailable">无法读取智能充电状态</string>
+    <string name="reverse">无线反向充电</string>
+    <string name="reverse_summary">将另一台设备放在手机背面，电量降到 20% 时停止供电。</string>
+    <string name="reserve">电量高于 20% 时可开启。</string>
+    <string name="waiting">已开启 · 请将两台设备背面贴合并对准线圈</string>
+    <string name="transferring">正在为另一台设备充电</string>
+    <string name="reverse_unavailable">无法读取无线反向充电状态</string>
+    <string name="unknown_transfer">已开启 · 无法读取供电状态</string>
+</resources>
