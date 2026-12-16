@@ -1,0 +1,7 @@
+<resources>
+    <string name="config_ambientLightPolicy" translatable="false">me.sandai.display.ambient.DualAmbientLightPolicy</string>
+    <string name="config_brightnessCurvePolicy" translatable="false">me.sandai.display.memory.BrightnessMemoryPolicy</string>
+    <string-array name="config_deviceSpecificSystemServices" translatable="false">
+        <item>me.sandai.gestures.WakeGestureService</item>
+    </string-array>
+</resources>

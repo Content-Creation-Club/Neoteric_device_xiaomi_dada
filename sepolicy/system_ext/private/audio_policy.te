@@ -1,0 +1,3 @@
+type audio_policy_config_file, dev_type;
+allow init audio_policy_config_file:file { create open write getattr setattr };
+allow { hal_audio_server audioserver } audio_policy_config_file:file { open read getattr map };

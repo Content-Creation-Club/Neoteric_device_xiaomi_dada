@@ -1,0 +1,1 @@
+-keep public class me.sandai.parts.PartsActivity$Page { public <init>(); }

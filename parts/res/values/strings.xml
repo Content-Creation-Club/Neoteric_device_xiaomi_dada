@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Xiaomi device settings</string>
+    <string name="loading">Reading device settings…</string>
+    <string name="unavailable">This control is unavailable. Reopen this page to try again.</string>
+    <string name="rejected">Couldn’t confirm the change. Check the current setting.</string>
+    <string name="charging">Charging and power sharing</string>
+    <string name="charging_summary">Charge limit, smart bypass and reverse wireless charging</string>
+    <string name="limit">Limit charging to 80%</string>
+    <string name="limit_summary">Ask the battery controller to stop charging at 80%. Applies after restart.</string>
+    <string name="bypass">Smart bypass</string>
+    <string name="bypass_summary">While plugged in, reduce battery charging based on the current app, temperature and battery level. Resets on restart.</string>
+    <string name="votes_unavailable">Charging controls unavailable</string>
+    <string name="reverse">Reverse wireless charging</string>
+    <string name="reverse_summary">Place another device on the back of this phone. Sharing stops at 20%.</string>
+    <string name="reserve">Charge above 20% to share power.</string>
+    <string name="waiting">Ready to charge · Align the devices back to back</string>
+    <string name="transferring">Charging another device</string>
+    <string name="reverse_unavailable">Wireless power sharing unavailable</string>
+    <string name="profiles">App performance profiles</string>
+    <string name="profiles_summary">Thermal profiles and gaming touch controls</string>
+    <string name="scene_detail">Apply Xiaomi thermal profiles to the foreground app. Return to the previous profile when locked or in Battery Saver.</string>
+    <string name="game_touch">Gaming touch mode</string>
+    <string name="touch_summary">Use the touch panel’s gaming mode with the Game profile.</string>
+    <string name="auto_profile">Automatic · %1$s</string>
+    <string name="atmos">Dolby Atmos</string>
+    <string name="atmos_summary">Sound profiles for speakers and headphones</string>
+    <string name="sound_profile">Sound profile</string>
+    <string name="vision">Dolby Vision</string>
+    <string name="vision_summary">Allow compatible apps to use Dolby Vision</string>
+    <string name="vision_detail">Allow Dolby Vision on supported displays. Restart playback after changing this setting.</string>
+    <string name="vision_unavailable">The current display mode or decoder does not support Dolby Vision.</string>
+    <string name="hdr_manual">Other saved HDR settings would also change. Adjust those settings first.</string>
+    <string-array name="scenes">
+        <item>Automatic</item>
+        <item>Standard</item>
+        <item>Everyday</item>
+        <item>Navigation</item>
+        <item>Video</item>
+        <item>Camera</item>
+        <item>Game</item>
+    </string-array>
+    <string-array name="sound_modes">
+        <item>Dynamic</item>
+        <item>Movie</item>
+        <item>Music</item>
+        <item>Voice</item>
+    </string-array>
+</resources>

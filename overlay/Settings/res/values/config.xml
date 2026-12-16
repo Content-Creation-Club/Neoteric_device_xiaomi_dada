@@ -1,0 +1,4 @@
+<resources>
+    <!-- The stock vibrator supports amplitude control. Keep Android's medium default. -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
+</resources>
