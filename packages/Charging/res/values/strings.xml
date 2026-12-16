@@ -1,0 +1,19 @@
+<!-- Copyright (C) 2026 YorokobiMaster; SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="loading">Reading device settings…</string>
+    <string name="rejected">Couldn’t confirm the change. Check the current setting.</string>
+    <string name="charging">Charging and power sharing</string>
+    <string name="charging_summary">Charge limit, smart bypass and reverse wireless charging</string>
+    <string name="limit">Limit charging to 80%</string>
+    <string name="limit_summary">Ask the battery controller to stop charging at 80%. Stays on after restart.</string>
+    <string name="bypass">Smart bypass</string>
+    <string name="bypass_summary">While plugged in, reduce battery charging based on the current app, temperature and battery level. Resets on restart.</string>
+    <string name="votes_unavailable">Charging controls unavailable</string>
+    <string name="reverse">Reverse wireless charging</string>
+    <string name="reverse_summary">Place another device on the back of this phone. Sharing stops at 20%.</string>
+    <string name="reserve">Charge above 20% to share power.</string>
+    <string name="waiting">Ready to charge · Align the devices back to back</string>
+    <string name="transferring">Charging another device</string>
+    <string name="reverse_unavailable">Wireless power sharing unavailable</string>
+    <string name="unknown_transfer">Sharing enabled · Transfer status unavailable</string>
+</resources>
