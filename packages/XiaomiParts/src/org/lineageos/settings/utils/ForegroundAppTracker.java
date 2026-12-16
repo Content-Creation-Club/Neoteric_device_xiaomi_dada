@@ -6,114 +6,74 @@
 package org.lineageos.settings.utils;
 
 import android.app.ActivityTaskManager;
-import android.app.ActivityTaskManager.RootTaskInfo;
-import android.app.IActivityTaskManager;
+import android.app.ActivityManager;
+import android.app.KeyguardManager;
 import android.app.TaskStackListener;
+import android.app.WindowConfiguration;
+import android.content.Context;
 import android.os.Handler;
-import android.os.Looper;
-import android.os.RemoteException;
-import android.util.ArraySet;
+import android.os.PowerManager;
+import android.os.UserHandle;
 import android.util.Log;
+import android.view.Display;
 
-import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
-/**
- * Tracks the package of the focused root task and notifies listeners on the
- * main thread whenever it changes. The task stack listener is only registered
- * while there is at least one listener.
- */
+/** Resolve all profiles against the same visible task, on a single worker. */
 public final class ForegroundAppTracker {
-
-    private static final String TAG = "ForegroundAppTracker";
-
-    public interface Listener {
-        void onForegroundAppChanged(String packageName);
-    }
-
-    private static ForegroundAppTracker sInstance;
-
-    private final IActivityTaskManager mActivityTaskManager = ActivityTaskManager.getService();
-    private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private final ArraySet<Listener> mListeners = new ArraySet<>();
-
-    private String mForegroundApp;
-
-    private final TaskStackListener mTaskStackListener = new TaskStackListener() {
-        @Override
-        public void onTaskStackChanged() {
-            mHandler.post(ForegroundAppTracker.this::update);
-        }
+    private final Context context;
+    private final Handler handler;
+    private final Consumer<String> listener;
+    private final Runnable refresh = this::update;
+    private final TaskStackListener tasks = new TaskStackListener() {
+        @Override public void onTaskStackChanged() { schedule(); }
+        @Override public void onTaskMovedToFront(ActivityManager.RunningTaskInfo task) { schedule(); }
+        @Override public void onTaskFocusChanged(int taskId, boolean focused) { schedule(); }
     };
 
-    private ForegroundAppTracker() {
+    public ForegroundAppTracker(Context context, Handler handler, Consumer<String> listener) {
+        this.context = context;
+        this.handler = handler;
+        this.listener = listener;
     }
 
-    public static synchronized ForegroundAppTracker getInstance() {
-        if (sInstance == null) {
-            sInstance = new ForegroundAppTracker();
-        }
-        return sInstance;
+    public void start() {
+        ActivityTaskManager.getInstance().registerTaskStackListener(tasks);
     }
 
-    /** Must be called on the main thread. */
-    public void addListener(Listener listener) {
-        if (!mListeners.add(listener)) {
-            return;
-        }
-        if (mListeners.size() == 1) {
-            try {
-                mActivityTaskManager.registerTaskStackListener(mTaskStackListener);
-            } catch (RemoteException e) {
-                Log.e(TAG, "Failed to register task stack listener", e);
-            }
-            mForegroundApp = queryForegroundApp();
-        }
-        if (mForegroundApp != null) {
-            listener.onForegroundAppChanged(mForegroundApp);
-        }
+    public void stop() {
+        ActivityTaskManager.getInstance().unregisterTaskStackListener(tasks);
+        handler.removeCallbacks(refresh);
+        handler.post(() -> listener.accept(null));
     }
 
-    /** Must be called on the main thread. */
-    public void removeListener(Listener listener) {
-        if (!mListeners.remove(listener) || !mListeners.isEmpty()) {
-            return;
-        }
-        try {
-            mActivityTaskManager.unregisterTaskStackListener(mTaskStackListener);
-        } catch (RemoteException e) {
-            Log.e(TAG, "Failed to unregister task stack listener", e);
-        }
-        mForegroundApp = null;
-    }
-
-    /** Returns the last known foreground package, or null if not tracking. */
-    public String getForegroundApp() {
-        return mForegroundApp;
+    public void schedule() {
+        if (!handler.hasCallbacks(refresh)) handler.postDelayed(refresh, 100);
     }
 
     private void update() {
-        if (mListeners.isEmpty()) {
-            return;
+        String pkg = null;
+        try {
+            pkg = queryForegroundApp();
+        } catch (RuntimeException e) {
+            Log.w("ForegroundAppTracker", "Cannot resolve task", e);
         }
-        final String foregroundApp = queryForegroundApp();
-        if (foregroundApp == null || foregroundApp.equals(mForegroundApp)) {
-            return;
-        }
-        mForegroundApp = foregroundApp;
-        for (Listener listener : new ArrayList<>(mListeners)) {
-            listener.onForegroundAppChanged(foregroundApp);
-        }
+        listener.accept(pkg);
     }
 
     private String queryForegroundApp() {
-        try {
-            final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
-            if (info != null && info.topActivity != null) {
-                return info.topActivity.getPackageName();
-            }
-        } catch (RemoteException e) {
-            Log.e(TAG, "Failed to query the focused root task", e);
-        }
-        return null;
+        PowerManager pm = context.getSystemService(PowerManager.class);
+        if (!pm.isInteractive() || pm.isPowerSaveMode()
+                || context.getSystemService(KeyguardManager.class).isKeyguardLocked()
+                || ActivityManager.getCurrentUser() != UserHandle.USER_SYSTEM) return null;
+
+        List<ActivityManager.RunningTaskInfo> tasks = ActivityTaskManager.getInstance()
+                .getTasks(1, false, false, Display.DEFAULT_DISPLAY);
+        if (tasks.isEmpty()) return null;
+        ActivityManager.RunningTaskInfo task = tasks.get(0);
+        if (task.userId != UserHandle.USER_SYSTEM || !task.isVisible || task.topActivity == null
+                || task.getActivityType() != WindowConfiguration.ACTIVITY_TYPE_STANDARD) return null;
+        return task.topActivity.getPackageName();
     }
 }

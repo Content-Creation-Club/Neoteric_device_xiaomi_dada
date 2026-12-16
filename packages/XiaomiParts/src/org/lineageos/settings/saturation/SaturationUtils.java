@@ -42,23 +42,25 @@ public final class SaturationUtils {
     }
 
     /** Sets the global saturation in percent; the default restores the color mode's own. */
-    static void setSaturation(int percent) {
+    static boolean setSaturation(int percent) {
+        if (percent < 0 || percent > 200) return false;
         final float saturation = percent == DEFAULT_SATURATION
                 ? getColorModeSaturation() : percent / 100f;
 
         final IBinder flinger = ServiceManager.getService(SURFACE_FLINGER_SERVICE);
         if (flinger == null) {
             Log.e(TAG, "SurfaceFlinger is not available");
-            return;
+            return false;
         }
 
         final Parcel data = Parcel.obtain();
         data.writeInterfaceToken(SURFACE_COMPOSER_INTERFACE);
         data.writeFloat(saturation);
         try {
-            flinger.transact(SURFACE_FLINGER_TRANSACTION_SATURATION, data, null, 0);
-        } catch (RemoteException e) {
+            return flinger.transact(SURFACE_FLINGER_TRANSACTION_SATURATION, data, null, 0);
+        } catch (RemoteException | RuntimeException e) {
             Log.e(TAG, "Failed to set saturation", e);
+            return false;
         } finally {
             data.recycle();
         }

@@ -65,6 +65,12 @@ public class ClearSpeakerFragment extends Fragment implements ClearSpeakerPlayer
     }
 
     @Override
+    public void onUnavailable() {
+        if (isAdded()) android.widget.Toast.makeText(requireContext(),
+                R.string.unavailable, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
     public void onFinished() {
         mPlayer = null;
         if (getView() != null) {

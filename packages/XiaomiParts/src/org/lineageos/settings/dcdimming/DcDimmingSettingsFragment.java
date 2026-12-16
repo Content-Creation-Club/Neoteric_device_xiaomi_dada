@@ -16,10 +16,16 @@ public class DcDimmingSettingsFragment extends SettingsBasePreferenceFragment {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.dc_dimming_settings, rootKey);
-        findPreference(DcDimmingUtils.KEY_DC_DIMMING).setOnPreferenceChangeListener(
-                (preference, newValue) -> {
-                    DcDimmingUtils.setEnabled((Boolean) newValue);
-                    return true;
-                });
+        androidx.preference.SwitchPreferenceCompat toggle =
+                findPreference(DcDimmingUtils.KEY_DC_DIMMING);
+        Boolean current = DcDimmingUtils.readEnabled();
+        toggle.setEnabled(current != null);
+        toggle.setChecked(Boolean.TRUE.equals(current));
+        toggle.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (!DcDimmingUtils.setEnabled((Boolean) newValue)) return false;
+            getPreferenceManager().getSharedPreferences().edit()
+                    .putBoolean(DcDimmingUtils.KEY_DC_DIMMING, (Boolean) newValue).apply();
+            return true;
+        });
     }
 }

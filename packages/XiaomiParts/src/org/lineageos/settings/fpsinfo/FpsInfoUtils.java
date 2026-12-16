@@ -32,7 +32,8 @@ public final class FpsInfoUtils {
     }
 
     public static void onBootCompleted(Context context) {
-        final boolean supported = FileUtils.isFileReadable(FPS_NODE);
+        final boolean supported = FileUtils.isFileReadable(FPS_NODE)
+                && new StatsReader().readFps() >= 0;
         ComponentUtils.setComponentEnabled(context, FpsInfoActivity.class, supported);
         ComponentUtils.setComponentEnabled(context, FpsInfoTileService.class, supported);
     }

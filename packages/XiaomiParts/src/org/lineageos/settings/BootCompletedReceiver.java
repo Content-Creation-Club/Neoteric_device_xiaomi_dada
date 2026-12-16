@@ -37,11 +37,12 @@ public class BootCompletedReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, Intent intent) {
         if (DEBUG) Log.d(TAG, "Received boot completed intent");
-        ThermalUtils.startService(context);
+        if (!android.os.Process.myUserHandle().isSystem()) return;
         TouchUtils.onBootCompleted(context);
         SaturationUtils.onBootCompleted(context);
         DcDimmingUtils.onBootCompleted(context);
         RefreshRateUtils.onBootCompleted(context);
         FpsInfoUtils.onBootCompleted(context);
+        ThermalUtils.startService(context);
     }
 }

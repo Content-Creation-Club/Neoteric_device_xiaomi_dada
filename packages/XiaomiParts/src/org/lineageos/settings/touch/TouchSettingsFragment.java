@@ -24,43 +24,51 @@ public class TouchSettingsFragment extends SettingsBasePreferenceFragment {
         setPreferencesFromResource(R.xml.touch_settings, rootKey);
         mTouchFeature = TouchFeature.getInstance(requireContext());
         final SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
-
-        findPreference(TouchUtils.KEY_GAME_MODE).setOnPreferenceChangeListener(
-                (preference, newValue) -> {
-                    TouchUtils.setGameMode(requireContext(), mTouchFeature, (Boolean) newValue);
+        boolean game = TouchUtils.supportsSwitch(mTouchFeature, TouchUtils.MODE_GAME);
+        findPreference("touch_game_category").setVisible(game);
+        if (game) {
+            for (TouchUtils.Tunable tunable : new TouchUtils().gameTunables) {
+                TouchFeature.ModeRange range = mTouchFeature.getModeRange(tunable.mode);
+                SeekBarPreference preference = findPreference(tunable.key);
+                preference.setVisible(range != null);
+                if (range == null) continue;
+                preference.setMax(range.max);
+                preference.setMin(range.min);
+                preference.setValue(prefs.getInt(tunable.key, range.current));
+                preference.setOnPreferenceChangeListener((p, value) -> {
+                    prefs.edit().putInt(tunable.key, (Integer) value).apply();
                     return true;
                 });
-
-        for (TouchUtils.Tunable tunable : TouchUtils.GAME_MODE_TUNABLES) {
-            final TouchFeature.ModeRange range =
-                    mTouchFeature.getModeRange(tunable.mode, tunable.fallback);
-            final SeekBarPreference preference = findPreference(tunable.key);
-            preference.setMin(range.min);
-            preference.setMax(range.max);
-            if (!prefs.contains(tunable.key)) {
-                preference.setValue(range.def);
             }
-            preference.setOnPreferenceChangeListener((pref, newValue) -> {
-                if (prefs.getBoolean(TouchUtils.KEY_GAME_MODE, false)) {
-                    mTouchFeature.setModeValue(tunable.mode, (Integer) newValue);
+        }
+
+        TouchFeature.ModeRange edge = mTouchFeature.getModeRange(TouchUtils.EDGE_MODE);
+        boolean glove = TouchUtils.supportsSwitch(mTouchFeature, TouchUtils.MODE_GLOVE);
+        findPreference("touch_general_category").setVisible(edge != null || glove);
+        findPreference(TouchUtils.EDGE_KEY).setVisible(edge != null);
+        if (edge != null) setupEdgeSuppression(edge, prefs);
+        androidx.preference.SwitchPreferenceCompat toggle = findPreference(TouchUtils.KEY_GLOVE_MODE);
+        toggle.setVisible(glove);
+        if (glove) {
+            TouchFeature.ModeRange range = mTouchFeature.getModeRange(TouchUtils.MODE_GLOVE);
+            toggle.setChecked(range != null && range.current == 1);
+            toggle.setOnPreferenceChangeListener((p, value) -> {
+                if (!mTouchFeature.setModeValue(TouchUtils.MODE_GLOVE, (Boolean) value ? 1 : 0)) {
+                    return false;
                 }
+                prefs.edit().putBoolean(TouchUtils.KEY_GLOVE_MODE, (Boolean) value).apply();
                 return true;
             });
         }
-
-        setupEdgeSuppression(prefs);
-
-        findPreference(TouchUtils.KEY_GLOVE_MODE).setOnPreferenceChangeListener(
-                (preference, newValue) -> {
-                    mTouchFeature.setModeValue(TouchUtils.MODE_GLOVE, (Boolean) newValue ? 1 : 0);
-                    return true;
-                });
+        if (!game && !glove && edge == null) {
+            androidx.preference.Preference empty = new androidx.preference.Preference(requireContext());
+            empty.setTitle(R.string.unavailable);
+            empty.setSelectable(false);
+            getPreferenceScreen().addPreference(empty);
+        }
     }
 
-    private void setupEdgeSuppression(SharedPreferences prefs) {
-        final TouchUtils.Tunable tunable = TouchUtils.EDGE_SUPPRESSION;
-        final TouchFeature.ModeRange range =
-                mTouchFeature.getModeRange(tunable.mode, tunable.fallback);
+    private void setupEdgeSuppression(TouchFeature.ModeRange range, SharedPreferences prefs) {
         final int count = range.max - range.min + 1;
         final CharSequence[] entries = new CharSequence[count];
         final CharSequence[] values = new CharSequence[count];
@@ -69,15 +77,15 @@ public class TouchSettingsFragment extends SettingsBasePreferenceFragment {
             entries[i] = getString(R.string.touch_edge_suppression_level, level);
             values[i] = String.valueOf(level);
         }
-
-        final ListPreference preference = findPreference(tunable.key);
+        final ListPreference preference = findPreference(TouchUtils.EDGE_KEY);
         preference.setEntries(entries);
         preference.setEntryValues(values);
-        if (!prefs.contains(tunable.key) || preference.findIndexOfValue(preference.getValue()) < 0) {
-            preference.setValue(String.valueOf(range.def));
-        }
-        preference.setOnPreferenceChangeListener((pref, newValue) -> {
-            mTouchFeature.setModeValue(tunable.mode, Integer.parseInt((String) newValue));
+        preference.setValue(String.valueOf(range.current));
+        preference.setOnPreferenceChangeListener((pref, value) -> {
+            if (!mTouchFeature.setModeValue(TouchUtils.EDGE_MODE, Integer.parseInt((String) value))) {
+                return false;
+            }
+            prefs.edit().putString(TouchUtils.EDGE_KEY, (String) value).apply();
             return true;
         });
     }

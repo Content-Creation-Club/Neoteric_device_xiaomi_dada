@@ -33,11 +33,28 @@ public final class DcDimmingUtils {
         }
     }
 
-    static boolean isSupported() {
-        return FileUtils.isFileWritable(DISP_PARAM_NODE);
+    static Boolean readEnabled() {
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                new java.io.FileReader(DISP_PARAM_NODE))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String value = line.trim();
+                if (value.equals("dc_mode[08]: 0")) return false;
+                if (value.equals("dc_mode[08]: 1")) return true;
+            }
+        } catch (java.io.IOException e) {
+            android.util.Log.w("DcDimming", "Cannot read display features", e);
+        }
+        return null;
     }
 
-    static void setEnabled(boolean enabled) {
-        FileUtils.writeLine(DISP_PARAM_NODE, DISP_FEATURE_DC + " " + (enabled ? 1 : 0));
+    static boolean isSupported() {
+        return FileUtils.isFileWritable(DISP_PARAM_NODE) && readEnabled() != null;
+    }
+
+    static boolean setEnabled(boolean enabled) {
+        return isSupported() && FileUtils.writeLine(DISP_PARAM_NODE,
+                DISP_FEATURE_DC + " " + (enabled ? 1 : 0))
+                && Boolean.valueOf(enabled).equals(readEnabled());
     }
 }

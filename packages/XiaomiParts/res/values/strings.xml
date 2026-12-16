@@ -18,9 +18,13 @@
     <!-- Thermal Profiles -->
     <string name="thermal_title">Thermal Profiles</string>
     <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
-    <string name="thermal_default">Default</string>
-    <string name="thermal_benchmark">Benchmark</string>
-    <string name="thermal_browser">Browser</string>
+    <string name="thermal_default">Automatic</string>
+    <string name="thermal_normal">Normal</string>
+    <string name="thermal_navigation">Navigation</string>
+    <string name="thermal_enable">Use per-app thermal profiles</string>
+    <string name="thermal_explanation">Automatically recognize games, maps and video apps, or choose a profile below. Pauses when locked or in Battery Saver.</string>
+    <string name="unavailable">This feature is currently unavailable.</string>
+    <string name="thermal_browser">Everyday</string>
     <string name="thermal_camera">Camera</string>
     <string name="thermal_dialer">Dialer</string>
     <string name="thermal_gaming">Gaming</string>
@@ -28,10 +32,10 @@
 
     <!-- Touch -->
     <string name="touch_title">Touch</string>
-    <string name="touch_summary">Game mode, touch response and glove mode</string>
+    <string name="touch_summary">Adjust touchscreen response and edge suppression</string>
     <string name="touch_game_category">Game mode</string>
     <string name="touch_game_mode_title">Game mode</string>
-    <string name="touch_game_mode_summary">Apply the tuning below to the touchscreen</string>
+    <string name="touch_game_mode_summary">Apply these settings in games, including apps assigned the Gaming thermal profile</string>
     <string name="touch_up_threshold_title">Touch response</string>
     <string name="touch_tolerance_title">Touch tolerance</string>
     <string name="touch_aim_sensitivity_title">Aim sensitivity</string>
@@ -82,7 +86,7 @@
     <!-- Clear speaker -->
     <string name="clear_speaker_title">Clear speaker</string>
     <string name="clear_speaker_summary">Play a sound to push water out of the speaker</string>
-    <string name="clear_speaker_description">Place the phone with the speaker facing down, then start. A low tone plays at full volume for 30 seconds and moves the speaker to push water out. Repeat if the sound is still muffled.</string>
+    <string name="clear_speaker_description">Place the phone with the speaker facing down, then start. A low tone plays at your current media volume for 30 seconds. Repeat if the sound is still muffled.</string>
     <string name="clear_speaker_start">Start</string>
     <string name="clear_speaker_stop">Stop</string>
 </resources>

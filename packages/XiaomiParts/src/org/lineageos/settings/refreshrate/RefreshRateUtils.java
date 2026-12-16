@@ -7,7 +7,6 @@ package org.lineageos.settings.refreshrate;
 
 import android.content.ContentResolver;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.hardware.display.DisplayManager;
 import android.os.UserHandle;
@@ -37,9 +36,13 @@ public final class RefreshRateUtils {
     public static void onBootCompleted(Context context) {
         final boolean supported = getSupportedRefreshRates(context).length > 1;
         ComponentUtils.setComponentEnabled(context, RefreshRateActivity.class, supported);
-        if (supported) {
-            context.startServiceAsUser(new Intent(context, RefreshRateService.class),
-                    UserHandle.CURRENT);
+        restoreUserRefreshRate(context);
+    }
+
+    public static void update(Context context, String pkg) {
+        int rate = pkg == null ? 0 : getRefreshRateForPackage(context, pkg);
+        if (rate > 0 && java.util.Arrays.binarySearch(getSupportedRefreshRates(context), rate) >= 0) {
+            applyRefreshRate(context, rate);
         } else {
             restoreUserRefreshRate(context);
         }
@@ -49,6 +52,7 @@ public final class RefreshRateUtils {
     static int[] getSupportedRefreshRates(Context context) {
         final Display display = context.getSystemService(DisplayManager.class)
                 .getDisplay(Display.DEFAULT_DISPLAY);
+        if (display == null) return new int[0];
         final Display.Mode currentMode = display.getMode();
         final TreeSet<Integer> refreshRates = new TreeSet<>();
         for (Display.Mode mode : display.getSupportedModes()) {
@@ -84,6 +88,11 @@ public final class RefreshRateUtils {
                             getSetting(resolver, Settings.System.MIN_REFRESH_RATE))
                     .commit();
         }
+        String last = state.getString("applied", null);
+        if (last != null && (!last.equals(getSetting(resolver, Settings.System.PEAK_REFRESH_RATE))
+                || !last.equals(getSetting(resolver, Settings.System.MIN_REFRESH_RATE)))) return;
+        if (Float.toString(refreshRate).equals(last)) return;
+        state.edit().putString("applied", Float.toString(refreshRate)).commit();
         putSetting(resolver, Settings.System.PEAK_REFRESH_RATE, Float.toString(refreshRate));
         putSetting(resolver, Settings.System.MIN_REFRESH_RATE, Float.toString(refreshRate));
     }
@@ -94,10 +103,15 @@ public final class RefreshRateUtils {
             return;
         }
         final ContentResolver resolver = context.getContentResolver();
-        putSetting(resolver, Settings.System.PEAK_REFRESH_RATE,
-                state.getString(KEY_SAVED_PEAK_REFRESH_RATE, null));
-        putSetting(resolver, Settings.System.MIN_REFRESH_RATE,
-                state.getString(KEY_SAVED_MIN_REFRESH_RATE, null));
+        String last = state.getString("applied", null);
+        if (last != null && last.equals(getSetting(resolver, Settings.System.PEAK_REFRESH_RATE))) {
+            putSetting(resolver, Settings.System.PEAK_REFRESH_RATE,
+                    state.getString(KEY_SAVED_PEAK_REFRESH_RATE, null));
+        }
+        if (last != null && last.equals(getSetting(resolver, Settings.System.MIN_REFRESH_RATE))) {
+            putSetting(resolver, Settings.System.MIN_REFRESH_RATE,
+                    state.getString(KEY_SAVED_MIN_REFRESH_RATE, null));
+        }
         state.edit().clear().commit();
     }
 
@@ -106,10 +120,10 @@ public final class RefreshRateUtils {
     }
 
     private static String getSetting(ContentResolver resolver, String name) {
-        return Settings.System.getStringForUser(resolver, name, UserHandle.USER_CURRENT);
+        return Settings.System.getStringForUser(resolver, name, UserHandle.USER_SYSTEM);
     }
 
     private static void putSetting(ContentResolver resolver, String name, String value) {
-        Settings.System.putStringForUser(resolver, name, value, UserHandle.USER_CURRENT);
+        Settings.System.putStringForUser(resolver, name, value, UserHandle.USER_SYSTEM);
     }
 }

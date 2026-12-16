@@ -87,7 +87,13 @@ public class FpsInfoService extends Service {
 
         startForeground(NOTIFICATION_ID, buildNotification(),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        addOverlay();
+        try {
+            addOverlay();
+        } catch (RuntimeException e) {
+            android.util.Log.w("FpsInfo", "Cannot show overlay", e);
+            stopSelf();
+            return;
+        }
 
         mStatsThread = new HandlerThread("FpsInfo");
         mStatsThread.start();
@@ -113,6 +119,11 @@ public class FpsInfoService extends Service {
     @Override
     public void onDestroy() {
         sRunning = false;
+        if (mStatsThread == null) {
+            FpsInfoUtils.requestTileUpdate(this);
+            super.onDestroy();
+            return;
+        }
         unregisterReceiver(mScreenReceiver);
         mStatsHandler.removeCallbacks(mUpdateRunnable);
         mStatsThread.quitSafely();

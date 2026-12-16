@@ -29,6 +29,8 @@ public class FpsInfoSettingsFragment extends SettingsBasePreferenceFragment {
             return true;
         });
 
+        findPreference(FpsInfoUtils.KEY_SHOW_CPU_USAGE).setVisible(
+                FileUtils.isFileReadable(FpsInfoUtils.CPU_STAT_NODE));
         findPreference(FpsInfoUtils.KEY_SHOW_GPU_BUSY).setVisible(
                 FileUtils.isFileReadable(FpsInfoUtils.GPU_BUSY_NODE));
         findPreference(FpsInfoUtils.KEY_SHOW_GPU_CLOCK).setVisible(

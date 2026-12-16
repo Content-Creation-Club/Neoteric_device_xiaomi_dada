@@ -18,8 +18,7 @@ public class SaturationSettingsFragment extends SettingsBasePreferenceFragment {
         setPreferencesFromResource(R.xml.saturation_settings, rootKey);
         findPreference(SaturationUtils.KEY_SATURATION).setOnPreferenceChangeListener(
                 (preference, newValue) -> {
-                    SaturationUtils.setSaturation((Integer) newValue);
-                    return true;
+                    return SaturationUtils.setSaturation((Integer) newValue);
                 });
     }
 }

@@ -17,7 +17,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 /**
- * Plays a low frequency sweep through the loudspeaker at full media volume,
+ * Plays a low frequency sweep through the loudspeaker at the selected media volume,
  * which makes the speaker membrane push out water trapped in the grille.
  */
 final class ClearSpeakerPlayer {
@@ -29,6 +29,7 @@ final class ClearSpeakerPlayer {
         void onProgress(float progress);
 
         /** Called on the main thread once playback ended or was stopped. */
+        void onUnavailable();
         void onFinished();
     }
 
@@ -66,14 +67,14 @@ final class ClearSpeakerPlayer {
     }
 
     private void play() {
-        final int previousVolume = mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
-        mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC,
-                mAudioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
-
         AudioTrack track = null;
         try {
             track = createAudioTrack();
             track.play();
+            // Prime the route with silence before emitting the sweep.
+            if (track.write(new short[CHUNK_FRAMES], 0, CHUNK_FRAMES) != CHUNK_FRAMES) {
+                throw new IllegalStateException("Cannot prime speaker");
+            }
 
             final short[] buffer = new short[CHUNK_FRAMES];
             double phase = 0;
@@ -87,7 +88,11 @@ final class ClearSpeakerPlayer {
                     }
                     buffer[i] = (short) (AMPLITUDE * getEnvelope(frame) * Math.sin(phase));
                 }
-                track.write(buffer, 0, frames);
+                AudioDeviceInfo route = track.getRoutedDevice();
+                if (route == null || route.getType() != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+                        || track.write(buffer, 0, frames) != frames) {
+                    throw new IllegalStateException("Speaker route unavailable");
+                }
 
                 final float progress = (float) frame / TOTAL_FRAMES;
                 mMainHandler.post(() -> mListener.onProgress(progress));
@@ -103,11 +108,11 @@ final class ClearSpeakerPlayer {
             track.flush();
         } catch (InterruptedException | RuntimeException e) {
             Log.e(TAG, "Playback failed", e);
+            mMainHandler.post(mListener::onUnavailable);
         } finally {
             if (track != null) {
                 track.release();
             }
-            mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, previousVolume, 0);
             mMainHandler.post(mListener::onFinished);
         }
     }
@@ -130,11 +135,11 @@ final class ClearSpeakerPlayer {
         // Play through the loudspeaker even if headphones are connected
         for (AudioDeviceInfo device : mAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
-                track.setPreferredDevice(device);
-                break;
+                if (track.setPreferredDevice(device)) return track;
             }
         }
-        return track;
+        track.release();
+        throw new IllegalStateException("Speaker unavailable");
     }
 
     private static double getFrequency(int frame) {

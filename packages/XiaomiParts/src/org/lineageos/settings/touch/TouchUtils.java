@@ -24,73 +24,98 @@ public final class TouchUtils {
     static final class Tunable {
         final String key;
         final int mode;
-        final TouchFeature.ModeRange fallback;
+        Integer previous;
+        Integer applied;
+        boolean yielded;
 
-        Tunable(String key, int mode, int min, int max, int def) {
+        Tunable(String key, int mode) {
             this.key = key;
             this.mode = mode;
-            this.fallback = new TouchFeature.ModeRange(min, max, def);
+        }
+
+        void update(TouchFeature touch, Integer desired) {
+            if (desired == null) yielded = false;
+            if (yielded) return;
+            if (desired == null && applied == null) return;
+            TouchFeature.ModeRange range = touch.getModeRange(mode);
+            if (range == null) return;
+            if (applied != null && range.current != applied) {
+                yielded = desired != null;
+                previous = applied = null;
+                return;
+            }
+            if (desired == null) {
+                if (touch.setModeValue(mode, previous)) previous = applied = null;
+            } else if (range.current != desired && touch.setModeValue(mode, desired)) {
+                if (previous == null) previous = range.current;
+                applied = desired;
+            }
         }
     }
 
-    /** Tunables that only apply while game mode is enabled. */
-    static final Tunable[] GAME_MODE_TUNABLES = {
-        new Tunable("touch_up_threshold", 2, 0, 4, 3),
-        new Tunable("touch_tolerance", 3, 0, 4, 2),
-        new Tunable("touch_aim_sensitivity", 4, 0, 4, 2),
-        new Tunable("touch_tap_stability", 5, 0, 4, 2),
+    final Tunable[] gameTunables = {
+        new Tunable("touch_up_threshold", 2),
+        new Tunable("touch_tolerance", 3),
+        new Tunable("touch_aim_sensitivity", 4),
+        new Tunable("touch_tap_stability", 5),
     };
+    static final String EDGE_KEY = "touch_edge_suppression";
+    static final int EDGE_MODE = 7;
+    private boolean ownsGame;
+    private boolean yielded;
 
-    static final Tunable EDGE_SUPPRESSION = new Tunable("touch_edge_suppression", 7, 0, 3, 2);
-
-    private TouchUtils() {
-        // This class is not supposed to be instantiated
+    static boolean supportsSwitch(TouchFeature touch, int mode) {
+        TouchFeature.ModeRange range = touch.getModeRange(mode);
+        return range != null && range.min == 0 && range.max == 1;
     }
 
     public static void onBootCompleted(Context context) {
-        final boolean supported = TouchFeature.isSupported();
+        boolean supported = TouchFeature.isSupported();
         ComponentUtils.setComponentEnabled(context, TouchActivity.class, supported);
-        if (supported) {
-            TouchFeature.getInstance(context).restore();
-        }
+        if (supported) TouchFeature.getInstance(context).restore();
     }
 
-    /** Applies the settings the user changed; untouched modes keep the HAL default. */
     static void applySavedSettings(Context context, TouchFeature touch) {
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (prefs.contains(KEY_GLOVE_MODE)) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (prefs.contains(KEY_GLOVE_MODE) && supportsSwitch(touch, MODE_GLOVE)) {
             touch.setModeValue(MODE_GLOVE, prefs.getBoolean(KEY_GLOVE_MODE, false) ? 1 : 0);
         }
-        if (prefs.contains(EDGE_SUPPRESSION.key)) {
-            touch.setModeValue(EDGE_SUPPRESSION.mode, getEdgeSuppression(prefs));
-        }
-        if (prefs.getBoolean(KEY_GAME_MODE, false)) {
-            setGameMode(context, touch, true);
+        if (prefs.contains(EDGE_KEY)) {
+            try {
+                touch.setModeValue(EDGE_MODE, Integer.parseInt(prefs.getString(EDGE_KEY, null)));
+            } catch (NumberFormatException ignored) {
+                // Ignore an invalid saved value rather than overwriting the panel default.
+            }
         }
     }
 
-    static void setGameMode(Context context, TouchFeature touch, boolean enabled) {
-        if (!enabled) {
-            touch.setModeValue(MODE_GAME, 0);
-            for (Tunable tunable : GAME_MODE_TUNABLES) {
-                touch.resetMode(tunable.mode);
+    public boolean needsRelease() { return ownsGame; }
+
+    /** Only the app-profile worker may enter or leave game mode. */
+    public void updateGameMode(Context context, boolean game) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean enable = game && prefs.getBoolean(KEY_GAME_MODE, false);
+        if (!enable) yielded = false;
+        if (yielded || (!enable && !ownsGame)) return;
+        TouchFeature touch = TouchFeature.getInstance(context);
+        TouchFeature.ModeRange range = touch.getModeRange(MODE_GAME);
+        if (range == null || range.min != 0 || range.max != 1) return;
+        if (ownsGame && range.current != 1) {
+            ownsGame = false;
+            yielded = enable;
+            for (Tunable t : gameTunables) {
+                t.previous = t.applied = null;
+                t.yielded = false;
             }
             return;
         }
-
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        touch.setModeValue(MODE_GAME, 1);
-        for (Tunable tunable : GAME_MODE_TUNABLES) {
-            final int def = touch.getModeRange(tunable.mode, tunable.fallback).def;
-            touch.setModeValue(tunable.mode, prefs.getInt(tunable.key, def));
+        if (!ownsGame) {
+            if (range.current == 1 || !touch.setModeValue(MODE_GAME, 1)) return;
+            ownsGame = true;
         }
-    }
-
-    private static int getEdgeSuppression(SharedPreferences prefs) {
-        try {
-            return Integer.parseInt(prefs.getString(EDGE_SUPPRESSION.key, null));
-        } catch (NumberFormatException e) {
-            return EDGE_SUPPRESSION.fallback.def;
+        for (Tunable t : gameTunables) {
+            t.update(touch, enable && prefs.contains(t.key) ? prefs.getInt(t.key, 0) : null);
         }
+        if (!enable && touch.setModeValue(MODE_GAME, 0)) ownsGame = false;
     }
 }

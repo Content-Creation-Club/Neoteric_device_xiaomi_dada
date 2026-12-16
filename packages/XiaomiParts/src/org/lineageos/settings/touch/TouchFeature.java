@@ -39,15 +39,18 @@ public final class TouchFeature implements IBinder.DeathRecipient {
         public final int min;
         public final int max;
         public final int def;
+        public final int current;
 
-        ModeRange(int min, int max, int def) {
+        ModeRange(int min, int max, int def, int current) {
             this.min = min;
             this.max = max;
             this.def = def;
+            this.current = current;
         }
 
         boolean isValid() {
-            return min < max && def >= min && def <= max;
+            return min >= 0 && min < max && max <= 255 && def >= min && def <= max
+                    && current >= min && current <= max;
         }
     }
 
@@ -83,6 +86,8 @@ public final class TouchFeature implements IBinder.DeathRecipient {
                 }
             }
             TouchUtils.applySavedSettings(mContext, this);
+            mContext.startService(new android.content.Intent(mContext,
+                    org.lineageos.settings.thermal.ThermalService.class));
         });
     }
 
@@ -95,49 +100,33 @@ public final class TouchFeature implements IBinder.DeathRecipient {
         restore();
     }
 
-    public void setModeValue(int mode, int value) {
-        final ITouchFeature service = getService();
-        if (service == null) {
-            return;
-        }
+    public boolean setModeValue(int mode, int value) {
+        ModeRange range = getModeRange(mode);
+        if (range == null || value < range.min || value > range.max) return false;
         try {
-            service.setModeValue(TOUCH_ID, mode, value);
+            final ITouchFeature service = getService();
+            return service != null && service.setModeValue(TOUCH_ID, mode, value) == 0
+                    && service.getModeCurValue(TOUCH_ID, mode) == value;
         } catch (RemoteException | RuntimeException e) {
-            Log.e(TAG, "Failed to set mode " + mode + " to " + value, e);
+            Log.w(TAG, "Cannot apply mode " + mode, e);
+            return false;
         }
     }
 
-    public void resetMode(int mode) {
-        final ITouchFeature service = getService();
-        if (service == null) {
-            return;
-        }
+    public ModeRange getModeRange(int mode) {
         try {
-            service.modeReset(TOUCH_ID, mode);
-        } catch (RemoteException | RuntimeException e) {
-            Log.e(TAG, "Failed to reset mode " + mode, e);
-        }
-    }
-
-    /** Returns the range of the given mode, or the fallback if the HAL has none. */
-    public ModeRange getModeRange(int mode, ModeRange fallback) {
-        final ITouchFeature service = getService();
-        if (service == null) {
-            return fallback;
-        }
-        try {
-            final ModeRange range = new ModeRange(
+            final ITouchFeature service = getService();
+            if (service == null) return null;
+            ModeRange range = new ModeRange(
                     service.getModeMinValue(TOUCH_ID, mode),
                     service.getModeMaxValue(TOUCH_ID, mode),
-                    service.getModeDefaultValue(TOUCH_ID, mode));
-            if (range.isValid()) {
-                return range;
-            }
-            Log.w(TAG, "Invalid range for mode " + mode + ", using fallback");
+                    service.getModeDefaultValue(TOUCH_ID, mode),
+                    service.getModeCurValue(TOUCH_ID, mode));
+            return range.isValid() ? range : null;
         } catch (RemoteException | RuntimeException e) {
-            Log.e(TAG, "Failed to get range of mode " + mode, e);
+            Log.w(TAG, "Cannot query mode " + mode, e);
+            return null;
         }
-        return fallback;
     }
 
     private synchronized ITouchFeature getService() {
