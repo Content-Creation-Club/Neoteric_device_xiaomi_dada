@@ -6,7 +6,7 @@ package {
 }
 
 android_app {
-    name: "DashDolby",
+    name: "XiaomiDolby",
     srcs: ["src/**/*.java"],
     resource_dirs: ["res"],
     static_libs: [
@@ -15,9 +15,9 @@ android_app {
     ],
     platform_apis: true,
     certificate: "platform",
-    privileged: true,
     system_ext_specific: true,
     optimize: {
         enabled: true,
+        proguard_flags_files: ["proguard.flags"],
     },
 }

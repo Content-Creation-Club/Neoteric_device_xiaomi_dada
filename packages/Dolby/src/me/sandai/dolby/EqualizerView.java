@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package me.sandai.dashdolby;
+package me.sandai.dolby;
 
 import android.content.Context;
 import android.graphics.Canvas;

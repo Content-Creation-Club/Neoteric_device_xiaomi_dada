@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package me.sandai.dashdolby;
+package me.sandai.dolby;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.util.Log;
 
@@ -21,7 +22,7 @@ import android.util.Log;
  */
 public class DolbyController {
 
-    private static final String TAG = "DashDolby";
+    private static final String TAG = "XiaomiDolby";
 
     private static final String PREFS = "dolby";
     private static final String KEY_DS_ON = "ds_on";
@@ -29,11 +30,8 @@ public class DolbyController {
     private static final String KEY_GRAPHIC_EQUALIZER_GAINS = "geq_gains";
     private static final String KEY_GRAPHIC_EQUALIZER_PRESET = "geq_preset";
 
-    private static final int[] ENHANCEMENT_PARAMS = {
-            DolbyAudioEffect.DAP_PARAM_DIALOG_ENHANCER,
-            DolbyAudioEffect.DAP_PARAM_VOLUME_LEVELER,
-            DolbyAudioEffect.DAP_PARAM_HEADPHONE_VIRTUALIZER,
-    };
+    // ODM dax-default.xml: default group. IDs 4–7 are mobility profiles.
+    static final int[] PROFILES = {0, 1, 2, 8};
 
     public static final int GRAPHIC_EQUALIZER_CONTROL_COUNT = 10;
     public static final int GRAPHIC_EQUALIZER_PRESET_COUNT = 9;
@@ -59,7 +57,11 @@ public class DolbyController {
     private static DolbyController sInstance;
 
     private final SharedPreferences mPrefs;
-    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Handler mHandler;
+    private final Handler mUi = new Handler(Looper.getMainLooper());
+    private Runnable mRefresh;
+    private final AudioManager mAudio;
+    private boolean mRegistered;
     private final Runnable mCreateEffect = this::tryCreateEffect;
 
     private DolbyAudioEffect mEffect;
@@ -74,22 +76,33 @@ public class DolbyController {
 
     private DolbyController(Context context) {
         mPrefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        context.getSystemService(AudioManager.class).setAudioServerStateCallback(
-                mHandler::post, new AudioManager.AudioServerStateCallback() {
-                    @Override
-                    public void onAudioServerDown() {
-                        mHandler.removeCallbacks(mCreateEffect);
-                        releaseEffect();
-                    }
-
-                    @Override
-                    public void onAudioServerUp() {
-                        init();
-                    }
-                });
+        HandlerThread thread = new HandlerThread(TAG);
+        thread.start();
+        mHandler = new Handler(thread.getLooper());
+        mAudio = context.getSystemService(AudioManager.class);
     }
 
-    public void init() {
+    void init() {
+        mHandler.post(this::connect);
+    }
+
+    void observe(Runnable refresh) {
+        mRefresh = refresh;
+        if (refresh != null) {
+            mHandler.post(() -> {
+                if (mEffect == null) connect();
+                else notifyUi();
+            });
+        }
+    }
+
+    private void notifyUi() {
+        mUi.post(() -> {
+            if (mRefresh != null) mRefresh.run();
+        });
+    }
+
+    private void connect() {
         mHandler.removeCallbacks(mCreateEffect);
         mCreateAttempts = 0;
         tryCreateEffect();
@@ -98,23 +111,38 @@ public class DolbyController {
     private void tryCreateEffect() {
         releaseEffect();
         try {
-            mEffect = new DolbyAudioEffect();
-            if (!mEffect.hasControl()) {
-                throw new IllegalStateException("created without control");
+            if (!mRegistered) {
+                mAudio.setAudioServerStateCallback(mHandler::post,
+                        new AudioManager.AudioServerStateCallback() {
+                            @Override public void onAudioServerDown() {
+                                mHandler.removeCallbacks(mCreateEffect);
+                                releaseEffect();
+                                notifyUi();
+                            }
+
+                            @Override public void onAudioServerUp() {
+                                connect();
+                            }
+                        });
+                mRegistered = true;
             }
-            int profileCount = mEffect.getProfileCount();
-            Log.i(TAG, "DAP effect created, profiles=" + profileCount);
-            applyBootState(profileCount);
-            mCreateAttempts = 0;
+            mEffect = new DolbyAudioEffect();
+            mEffect.setControlStatusListener((effect, control) -> {
+                if (effect == mEffect) notifyUi();
+            });
+            profileCount();
+            if (mPrefs.contains(KEY_DS_ON)) {
+                setDsOn(mPrefs.getBoolean(KEY_DS_ON, false));
+            }
         } catch (RuntimeException e) {
             releaseEffect();
             if (++mCreateAttempts <= MAX_CREATE_ATTEMPTS) {
-                Log.w(TAG, "effect not ready, retry " + mCreateAttempts, e);
                 mHandler.postDelayed(mCreateEffect, CREATE_RETRY_DELAY_MS);
             } else {
-                Log.e(TAG, "giving up creating DAP effect", e);
+                Log.w(TAG, "DAP unavailable", e);
             }
         }
+        notifyUi();
     }
 
     private void releaseEffect() {
@@ -128,121 +156,84 @@ public class DolbyController {
         }
     }
 
-    private void applyBootState(int profileCount) {
-        try {
-            mEffect.setDsOn(mPrefs.getBoolean(KEY_DS_ON, true));
-            int profile = mPrefs.getInt(KEY_PROFILE, 0);
-            if (profile >= 0 && profile < profileCount) {
-                mEffect.setActiveProfile(profile);
-            }
-            for (int i = 0; i < profileCount; i++) {
-                Integer preset = getSavedProfileInt(i, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET);
-                if (preset != null) {
-                    applyIeqPreset(i, preset);
-                }
-                for (int param : ENHANCEMENT_PARAMS) {
-                    Integer value = getSavedProfileInt(i, param);
-                    if (value != null) {
-                        mEffect.setProfileParameter(i, param, value);
-                    }
+    // All effect access, including recovery, is serialized on the audio worker.
+    interface Read { Runnable load(); }
+
+    void submit(Runnable change, Read read, Runnable unavailable, Runnable rejected) {
+        mHandler.post(() -> {
+            if (change != null) {
+                try {
+                    profileCount();
+                    change.run();
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "DAP change rejected", e);
+                    mUi.post(rejected);
                 }
             }
-            mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "Failed to apply saved Dolby settings", e);
+            try {
+                mUi.post(mEffect == null ? unavailable : read.load());
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Cannot read DAP", e);
+                mUi.post(unavailable);
+            }
+        });
+    }
+
+    int profileCount() {
+        if (mEffect == null || !mEffect.hasControl()) {
+            throw new IllegalStateException("No DAP control");
         }
+        int count = mEffect.getProfileCount();
+        if (count <= 0) throw new IllegalStateException("Invalid profile count");
+        return count;
     }
 
-    public boolean isAvailable() {
-        return mEffect != null && mEffect.hasControl();
+    boolean isDsOn() {
+        return mEffect.isDsOn();
     }
 
-    public boolean isDsOn() {
-        return mPrefs.getBoolean(KEY_DS_ON, true);
+    private boolean supported(int profile) {
+        for (int id : PROFILES) {
+            if (id == profile) return profile < profileCount();
+        }
+        return false;
     }
 
-    public void setDsOn(boolean on) {
+    void setDsOn(boolean on) {
+        mEffect.setDsOn(on);
         mPrefs.edit().putBoolean(KEY_DS_ON, on).apply();
-        if (mEffect == null) return;
-        try {
-            mEffect.setDsOn(on);
-            mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "setDsOn failed", e);
+        if (on) {
+            int profile = mPrefs.getInt(KEY_PROFILE, -1);
+            if (supported(profile)) {
+                try {
+                    setActiveProfile(profile);
+                } catch (RuntimeException e) {
+                    // A rejected optional profile must not prevent disabling the effect.
+                    Log.w(TAG, "Could not restore saved mode", e);
+                }
+            }
         }
     }
 
-    public int getActiveProfile() {
-        return mPrefs.getInt(KEY_PROFILE, 0);
+    int getActiveProfile() {
+        return mEffect.activeProfile();
     }
 
-    public void setActiveProfile(int profile) {
-        mPrefs.edit().putInt(KEY_PROFILE, profile).apply();
-        if (mEffect == null) return;
-        try {
-            mEffect.setActiveProfile(profile);
-            mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "setActiveProfile failed", e);
+    void setActiveProfile(int profile) {
+        if (!isDsOn() || !supported(profile)) throw new IllegalStateException("Invalid mode");
+        mEffect.setActiveProfile(profile);
+        mPrefs.edit().putInt(KEY_PROFILE, profile).putBoolean(KEY_DS_ON, true).apply();
+        if (mPrefs.contains(graphicEqualizerPresetKey(profile))) {
+            try {
+                applyGraphicEqualizerGains(profile, getActiveGraphicEqualizerGains(profile));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not restore saved EQ", e);
+            }
         }
     }
 
-    public boolean getProfileBool(int profile, int param, boolean def) {
-        return mPrefs.getInt(profileKey(profile, param), def ? 1 : 0) != 0;
-    }
-
-    public void setProfileBool(int profile, int param, boolean value) {
-        setProfileInt(profile, param, value ? 1 : 0);
-    }
-
-    /** A missing override leaves this option to the vendor effect. */
-    public Integer getSavedProfileInt(int profile, int param) {
-        String key = profileKey(profile, param);
-        return mPrefs.contains(key) ? mPrefs.getInt(key, 0) : null;
-    }
-
-    public void setProfileInt(int profile, int param, int value) {
-        mPrefs.edit().putInt(profileKey(profile, param), value).apply();
-        if (mEffect == null) return;
-        try {
-            mEffect.setProfileParameter(profile, param, value);
-            mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "setProfileParameter failed", e);
-        }
-    }
-
-    Integer readCurrentIeqPreset(int profile, int port) {
-        if (port < 0 || !isDsOn() || mEffect == null) return null;
-        try {
-            return mEffect.getEnabled() ? mEffect.readIeqPreset(profile, port) : null;
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Failed to read the current Dolby preset", e);
-            return null;
-        }
-    }
-
-    public void setIeqPreset(int profile, int preset) {
-        mPrefs.edit().putInt(profileKey(profile, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET),
-                preset).apply();
-        if (mEffect == null) return;
-        try {
-            applyIeqPreset(profile, preset);
-            mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "setIeqPreset failed", e);
-        }
-    }
-
-    private void applyIeqPreset(int profile, int preset) {
-        mEffect.setProfileParameter(profile, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET, preset);
-        mEffect.setProfileParameter(profile,
-                DolbyAudioEffect.DAP_PARAM_GRAPHIC_EQUALIZER, preset == 0 ? 1 : 0);
-        if (preset == 0) {
-            mEffect.setProfileParameter(profile,
-                    DolbyAudioEffect.DAP_PARAM_GRAPHIC_EQUALIZER_GAINS,
-                    toDapGains(getActiveGraphicEqualizerGains(profile)));
-        }
+    boolean canEdit(int profile) {
+        return supported(profile) && isDsOn() && getActiveProfile() == profile;
     }
 
     /** Returns the saved custom curve in quarter-decibel units. */
@@ -288,11 +279,11 @@ public class DolbyController {
     public void setGraphicEqualizerPreset(int profile, int preset) {
         int[] gains = preset == 0 ? getGraphicEqualizerGains(profile)
                 : getGraphicEqualizerPresetGains(preset);
+        applyGraphicEqualizerGains(profile, gains);
         mPrefs.edit()
                 .putInt(graphicEqualizerPresetKey(profile), preset)
-                .putInt(profileKey(profile, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET), 0)
+                .putInt(KEY_PROFILE, profile).putBoolean(KEY_DS_ON, true)
                 .apply();
-        applyGraphicEqualizerGains(profile, gains, true);
     }
 
     public void setGraphicEqualizerGains(int profile, int[] gains) {
@@ -302,31 +293,19 @@ public class DolbyController {
             if (i > 0) encoded.append(',');
             encoded.append(clamped[i]);
         }
+        applyGraphicEqualizerGains(profile, clamped);
         mPrefs.edit()
                 .putString(graphicEqualizerKey(profile), encoded.toString())
                 .putInt(graphicEqualizerPresetKey(profile), 0)
-                .putInt(profileKey(profile, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET), 0)
+                .putInt(KEY_PROFILE, profile).putBoolean(KEY_DS_ON, true)
                 .apply();
-        applyGraphicEqualizerGains(profile, clamped, true);
     }
 
-    public void previewGraphicEqualizerGains(int profile, int[] gains) {
-        applyGraphicEqualizerGains(profile, clampGains(gains), false);
-    }
-
-    private void applyGraphicEqualizerGains(int profile, int[] gains, boolean commit) {
-        if (mEffect == null) return;
-        try {
-            mEffect.setProfileParameter(profile, DolbyAudioEffect.DAP_PARAM_IEQ_PRESET, 0);
-            mEffect.setProfileParameter(profile,
-                    DolbyAudioEffect.DAP_PARAM_GRAPHIC_EQUALIZER, 1);
-            mEffect.setProfileParameter(profile,
-                    DolbyAudioEffect.DAP_PARAM_GRAPHIC_EQUALIZER_GAINS,
-                    toDapGains(gains));
-            if (commit) mEffect.commit();
-        } catch (RuntimeException e) {
-            Log.e(TAG, "applyGraphicEqualizerGains failed", e);
-        }
+    // MiSound sets only GraphicEqualizerBandGains. The stock tuning enables GEQ
+    // for all endpoints; the profile applies to both speakers and headphones.
+    private void applyGraphicEqualizerGains(int profile, int[] gains) {
+        if (!canEdit(profile)) throw new IllegalStateException("Mode changed");
+        mEffect.setGains(profile, toDapGains(gains));
     }
 
     private static int[] toDapGains(int[] quarterDbGains) {
@@ -373,9 +352,5 @@ public class DolbyController {
 
     private static String graphicEqualizerPresetKey(int profile) {
         return "p" + profile + "_" + KEY_GRAPHIC_EQUALIZER_PRESET;
-    }
-
-    private static String profileKey(int profile, int param) {
-        return "p" + profile + "_" + param;
     }
 }

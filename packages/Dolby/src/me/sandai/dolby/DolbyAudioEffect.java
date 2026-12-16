@@ -4,23 +4,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package me.sandai.dashdolby;
+package me.sandai.dolby;
 
 import android.media.audiofx.AudioEffect;
-import android.util.Log;
 
 import java.util.UUID;
 
 /**
  * Client for the Dolby DAP audio effect shipped in the stock vendor
- * (libswdapaidl.so, implementation UUID 9d4921da-8225-4f29-aefa-39537a04bcaa).
+ * (libhwdapaidl.so, implementation UUID 9d4921da-8225-4f29-aefa-39537a04bcaa).
  *
  * Wire protocol recovered from stock MiSound (com.miui.misound): raw
  * AudioEffect parameters, little-endian int32 payloads.
  */
 public class DolbyAudioEffect extends AudioEffect {
-
-    private static final String TAG = "DashDolby";
 
     private static final UUID EFFECT_TYPE_DAP =
             UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa");
@@ -30,24 +27,8 @@ public class DolbyAudioEffect extends AudioEffect {
     // Global parameters.
     private static final int PARAM_DS_ON = 0x00000000;
     private static final int PARAM_PROFILE_COUNT = 0x03000000;
-    private static final int PARAM_COMMIT = 0x09000000;
     private static final int PARAM_ACTIVE_PROFILE = 0x0a000000;
     private static final int PARAM_PROFILE_SETTINGS = 0x01000000;
-    private static final int PARAM_PROFILE_PORT_SETTINGS = 0x02000000;
-
-    static final int PORT_SPEAKER = 0;
-    static final int PORT_HDMI = 1;
-    static final int PORT_MIRACAST = 2;
-    static final int PORT_HEADPHONE = 3;
-    static final int PORT_BLUETOOTH = 4;
-    static final int PORT_USB = 5;
-
-    // Per-profile parameters.
-    public static final int DAP_PARAM_HEADPHONE_VIRTUALIZER = 101;
-    public static final int DAP_PARAM_VOLUME_LEVELER = 103;
-    public static final int DAP_PARAM_IEQ_PRESET = 104;
-    public static final int DAP_PARAM_DIALOG_ENHANCER = 105;
-    public static final int DAP_PARAM_GRAPHIC_EQUALIZER = 106;
     public static final int DAP_PARAM_GRAPHIC_EQUALIZER_GAINS = 110;
 
     public DolbyAudioEffect() {
@@ -70,23 +51,19 @@ public class DolbyAudioEffect extends AudioEffect {
     private int getIntParam(int param) {
         byte[] buf = new byte[12];
         intToBytes(param, buf, 0);
-        checkStatus(getParameter(param + OPERATION, buf));
+        int size = getParameter(param + OPERATION, buf);
+        if (size < Integer.BYTES) throw new IllegalStateException("DAP reply: " + size);
         return bytesToInt(buf, 0);
     }
 
-    Integer readIeqPreset(int profile, int port) {
-        Integer activeProfile = readDapInt(PARAM_ACTIVE_PROFILE);
-        if (activeProfile == null || activeProfile != profile) return null;
-
-        // The vendor port-specific query packs the profile and port into one byte.
-        Integer preset = readDapInt(PARAM_PROFILE_PORT_SETTINGS | (DAP_PARAM_IEQ_PRESET << 16)
-                | (((profile << 4) | port) << 8));
-        return preset != null && preset >= 0 && preset <= 3 ? preset : null;
+    boolean isDsOn() {
+        int on = getIntParam(PARAM_DS_ON);
+        if (on != 0 && on != 1) throw new IllegalStateException("Invalid DAP state");
+        return on == 1 && getEnabled();
     }
 
-    private Integer readDapInt(int param) {
-        byte[] buf = new byte[12];
-        return getParameter(param | OPERATION, buf) == buf.length ? bytesToInt(buf, 0) : null;
+    int activeProfile() {
+        return getIntParam(PARAM_ACTIVE_PROFILE);
     }
 
     private void setIntParam(int param, int value) {
@@ -100,6 +77,9 @@ public class DolbyAudioEffect extends AudioEffect {
     public void setDsOn(boolean on) {
         setIntParam(PARAM_DS_ON, on ? 1 : 0);
         checkStatus(setEnabled(on));
+        if (getIntParam(PARAM_DS_ON) != (on ? 1 : 0) || getEnabled() != on) {
+            throw new IllegalStateException("DAP enable mismatch");
+        }
     }
 
     public int getProfileCount() {
@@ -108,36 +88,18 @@ public class DolbyAudioEffect extends AudioEffect {
 
     public void setActiveProfile(int profile) {
         setIntParam(PARAM_ACTIVE_PROFILE, profile);
+        if (activeProfile() != profile) throw new IllegalStateException("DAP profile mismatch");
     }
 
-    public void setProfileParameter(int profile, int param, int[] values) {
+    void setGains(int profile, int[] values) {
         byte[] buf = new byte[(values.length + 4) * 4];
         int off = intToBytes(PARAM_PROFILE_SETTINGS, buf, 0);
         off += intToBytes(values.length + 1, buf, off);
         off += intToBytes(profile, buf, off);
-        off += intToBytes(param, buf, off);
+        off += intToBytes(DAP_PARAM_GRAPHIC_EQUALIZER_GAINS, buf, off);
         for (int value : values) {
             off += intToBytes(value, buf, off);
         }
         checkStatus(setParameter(OPERATION, buf));
-    }
-
-    public void setProfileParameter(int profile, int param, int value) {
-        setProfileParameter(profile, param, new int[]{value});
-    }
-
-    /** Persists the current settings into the vendor-side DAP database. */
-    public void commit() {
-        checkStatus(setParameter(OPERATION, PARAM_COMMIT));
-    }
-
-    @Override
-    public boolean hasControl() {
-        try {
-            return super.hasControl();
-        } catch (IllegalStateException e) {
-            Log.e(TAG, "hasControl: " + e);
-            return false;
-        }
     }
 }

@@ -29,7 +29,7 @@
         android:text="@string/equalizer_view_hint"
         android:textAppearance="?android:attr/textAppearanceListItemSecondary" />
 
-    <me.sandai.dashdolby.EqualizerView
+    <me.sandai.dolby.EqualizerView
         android:id="@+id/equalizer_view"
         android:layout_width="match_parent"
         android:layout_height="248dp"

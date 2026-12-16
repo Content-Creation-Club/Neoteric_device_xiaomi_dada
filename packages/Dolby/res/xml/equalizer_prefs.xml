@@ -14,7 +14,7 @@
         android:defaultValue="0"
         android:persistent="false" />
 
-    <me.sandai.dashdolby.EqualizerPreference
+    <me.sandai.dolby.EqualizerPreference
         android:key="equalizer_view" />
 
 </PreferenceScreen>
