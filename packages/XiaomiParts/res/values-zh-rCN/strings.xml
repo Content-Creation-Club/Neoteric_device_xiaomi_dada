@@ -16,6 +16,8 @@
     <string name="thermal_streaming">视频</string>
 
 
+    <string name="touch_loading">正在读取触控设置…</string>
+    <string name="touch_rejected">未能确认更改，请重新打开触控页面查看当前设置。</string>
     <string name="touch_title">触控</string>
     <string name="touch_summary">调节触控响应和边缘防误触</string>
     <string name="touch_game_category">游戏模式</string>

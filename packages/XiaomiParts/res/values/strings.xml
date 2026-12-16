@@ -31,6 +31,8 @@
     <string name="thermal_streaming">Streaming</string>
 
     <!-- Touch -->
+    <string name="touch_loading">Reading touch settings…</string>
+    <string name="touch_rejected">Could not confirm the change. Reopen Touch to check the current setting.</string>
     <string name="touch_title">Touch</string>
     <string name="touch_summary">Adjust touchscreen response and edge suppression</string>
     <string name="touch_game_category">Game mode</string>
