@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 YorokobiMaster
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="ds_on"
+        android:title="@string/ds_on_title"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="profile"
+        android:title="@string/profile_title"
+        android:persistent="false" />
+
+    <Preference
+        android:key="equalizer"
+        android:title="@string/equalizer_title"
+        android:summary="@string/equalizer_summary"
+        android:persistent="false" />
+</PreferenceScreen>
