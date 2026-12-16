@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-filegroup {
-    name: "xiaomi-touch-modes",
-    srcs: ["src/me/sandai/gestures/TouchModes.java"],
-}
-
 java_library {
     name: "wake-gestures",
     srcs: ["src/**/*.java"],
     libs: ["services.core"],
+    static_libs: ["vendor.xiaomi.hw.touchfeature-V1-java"],
     platform_apis: true,
     system_ext_specific: true,
     installable: true,
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
 }

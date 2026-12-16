@@ -2,18 +2,21 @@
 package me.sandai.gestures;
 
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.RemoteException;
+import android.os.ServiceManager;
 import android.util.Slog;
+
+import vendor.xiaomi.hw.touchfeature.ITouchFeature;
 
 /** Primary display of the retained Xiaomi TouchFeature V1 service. Handler thread only. */
 final class TouchFeature {
+    private static final int PRIMARY = 0;
     private static final int FOD_ENABLE = 10;
     private static final int DOUBLE_TAP = 14;
     private static final int FOD_AUTH_STATE = 41;
     private final Handler mHandler;
     private final Runnable mRetry = this::apply;
-    private IBinder mRemote;
+    private ITouchFeature mRemote;
     private boolean mFingerprint;
     private boolean mDoubleTap;
     private Boolean mAppliedFingerprint;
@@ -35,8 +38,10 @@ final class TouchFeature {
     }
 
     private void connect() throws RemoteException {
-        IBinder remote = TouchModes.connect();
-        remote.linkToDeath(() -> mHandler.post(() -> {
+        ITouchFeature remote = ITouchFeature.Stub.asInterface(
+                ServiceManager.checkService(ITouchFeature.DESCRIPTOR + "/default"));
+        if (remote == null) throw new RemoteException("TouchFeature not registered");
+        remote.asBinder().linkToDeath(() -> mHandler.post(() -> {
             if (mRemote != remote) return;
             mRemote = null;
             apply();
@@ -76,6 +81,7 @@ final class TouchFeature {
     }
 
     private void setMode(int mode, boolean enabled) throws RemoteException {
-        TouchModes.set(mRemote, mode, enabled);
+        int status = mRemote.setModeValue(PRIMARY, mode, enabled ? 1 : 0);
+        if (status != 0) throw new RemoteException("TouchFeature mode " + mode + ": " + status);
     }
 }

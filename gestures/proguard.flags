@@ -1,0 +1,4 @@
+# SystemServiceManager loads this class by name from config_deviceSpecificSystemServices.
+-keep class me.sandai.gestures.WakeGestureService {
+    public <init>(android.content.Context);
+}
