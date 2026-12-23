@@ -34,3 +34,7 @@ TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
 include hardware/xiaomi/dada/BoardConfig.mk
+
+-include vendor/xiaomi/dada/BoardConfigVendor.mk
+KERNEL_WORKSPACE ?= kernel/xiaomi/dada
+BUILD_BROKEN_SRC_DIR_RW_ALLOWLIST += $(realpath $(KERNEL_WORKSPACE))
