@@ -44,3 +44,6 @@ PRODUCT_BUILD_USERDATA_IMAGE := false
 PRODUCT_BUILD_CACHE_IMAGE := false
 
 $(call inherit-product, hardware/xiaomi/dada/dada.mk)
+
+PRODUCT_COPY_FILES += \
+    device/xiaomi/dada/permissions/privapp-permissions-velvet.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-velvet.xml
