@@ -1,3 +1,0 @@
--keep public class me.sandai.dolby.** extends androidx.fragment.app.Fragment { public <init>(); }
--keep public class me.sandai.dolby.EqualizerPreference { public <init>(...); }
--keep public class me.sandai.dolby.EqualizerView { public <init>(...); }

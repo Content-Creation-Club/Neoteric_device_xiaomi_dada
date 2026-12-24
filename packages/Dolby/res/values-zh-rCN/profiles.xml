@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 YorokobiMaster
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string-array name="profile_names">
+        <item>动态</item>
+        <item>电影</item>
+        <item>音乐</item>
+        <item>人声</item>
+    </string-array>
+</resources>

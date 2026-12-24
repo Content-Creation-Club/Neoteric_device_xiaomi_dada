@@ -7,17 +7,8 @@ package {
 
 android_app {
     name: "XiaomiDolby",
-    srcs: ["src/**/*.java"],
-    resource_dirs: ["res"],
-    static_libs: [
-        "SettingsLibCollapsingToolbarBaseActivity",
-        "SettingsLibMainSwitchPreference",
-    ],
+    static_libs: ["dolby-atmos"],
     platform_apis: true,
     certificate: "platform",
     system_ext_specific: true,
-    optimize: {
-        enabled: true,
-        proguard_flags_files: ["proguard.flags"],
-    },
 }
