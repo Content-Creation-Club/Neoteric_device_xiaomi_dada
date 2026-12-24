@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.charging;
 
+import static me.sandai.charging.control.MiChargeClient.CONTROLS;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.RemoteException;
 import android.os.UserHandle;
 import android.util.Log;
 import android.widget.Toast;
@@ -14,6 +15,11 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+
+import java.io.IOException;
+import java.util.EnumSet;
+
+import me.sandai.charging.control.ChargingControls.Vote;
 
 public final class ChargingActivity extends CollapsingToolbarBaseActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +36,7 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
         }
     }
 
-    interface Change { void set(boolean value) throws RemoteException; }
+    interface Change { void set(boolean value) throws IOException; }
 
     public static final class Page extends SettingsBasePreferenceFragment {
         private final Handler ui = new Handler(Looper.getMainLooper());
@@ -43,9 +49,8 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
             app = (ChargingApplication) requireActivity().getApplication();
             setPreferenceScreen(getPreferenceManager().createPreferenceScreen(requireContext()));
             limit = toggle(R.string.limit, app::setLimit);
-            bypass = toggle(R.string.bypass, value ->
-                    MiChargeClient.setVote(MiChargeClient.BYPASS, value));
-            reverse = toggle(R.string.reverse, value -> MiChargeClient.setReverse(app, value));
+            bypass = toggle(R.string.bypass, value -> CONTROLS.setVote(Vote.BYPASS, value));
+            reverse = toggle(R.string.reverse, value -> WirelessSharing.setEnabled(app, value));
         }
 
         private SwitchPreferenceCompat toggle(int title, Change change) {
@@ -82,7 +87,7 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
                 if (change != null) {
                     try {
                         change.set(value);
-                    } catch (RemoteException | RuntimeException e) {
+                    } catch (IOException | RuntimeException e) {
                         Log.w(ChargingApplication.TAG, "Change rejected", e);
                         failed = true;
                     }
@@ -100,43 +105,47 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
         }
 
         private Runnable readCharging() {
-            int mask = -1;
+            EnumSet<Vote> requested = null;
             try {
-                mask = MiChargeClient.votes();
-            } catch (RemoteException | RuntimeException e) {
+                requested = CONTROLS.requestedVotes();
+            } catch (IOException | RuntimeException e) {
                 Log.w(ChargingApplication.TAG, "Cannot read charge votes", e);
             }
             Boolean sharing = null;
             boolean enough = false;
             int text = R.string.reverse_unavailable;
             try {
-                sharing = MiChargeClient.reverse();
+                sharing = WirelessSharing.isEnabled();
                 if (sharing) {
                     text = R.string.unknown_transfer;
-                    text = MiChargeClient.transferring() ? R.string.transferring : R.string.waiting;
+                    text = WirelessSharing.transferSummary();
                 } else {
-                    enough = MiChargeClient.canShare(app);
-                    text = enough ? R.string.reverse_summary : R.string.reserve;
+                    Boolean available = WirelessSharing.canShare(app);
+                    if (available != null) {
+                        enough = available;
+                        text = enough ? R.string.reverse_summary : R.string.reserve;
+                    }
                 }
-            } catch (RemoteException | RuntimeException e) {
+            } catch (IOException | RuntimeException e) {
                 Log.w(ChargingApplication.TAG, "Cannot read wireless sharing", e);
             }
-            final int votes = mask, summary = text;
+            final EnumSet<Vote> votes = requested;
+            final int summary = text;
             final Boolean on = sharing;
             final boolean canEnable = enough;
             return () -> {
-                vote(limit, R.string.limit_summary, MiChargeClient.LIMIT, votes);
-                vote(bypass, R.string.bypass_summary, MiChargeClient.BYPASS, votes);
+                vote(limit, R.string.limit_summary, Vote.LIMIT_80, votes);
+                vote(bypass, R.string.bypass_summary, Vote.BYPASS, votes);
                 reverse.setSummary(summary);
-                if (on != null) reverse.setChecked(on);
+                reverse.setChecked(Boolean.TRUE.equals(on));
                 reverse.setEnabled(on != null && (on || canEnable));
             };
         }
 
-        private void vote(SwitchPreferenceCompat p, int summary, int mode, int mask) {
-            p.setEnabled(mask >= 0);
-            if (mask >= 0) p.setChecked((mask & mode) != 0);
-            p.setSummary(mask >= 0 ? summary : R.string.votes_unavailable);
+        private void vote(SwitchPreferenceCompat p, int summary, Vote mode, EnumSet<Vote> votes) {
+            p.setEnabled(votes != null);
+            p.setChecked(votes != null && votes.contains(mode));
+            p.setSummary(votes != null ? summary : R.string.votes_unavailable);
         }
     }
 }

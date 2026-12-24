@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.charging;
 
+import static me.sandai.charging.control.ChargingControls.Vote.LIMIT_80;
+import static me.sandai.charging.control.MiChargeClient.CONTROLS;
+
 import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -10,9 +13,10 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.RemoteException;
 import android.os.UserHandle;
 import android.util.Log;
+
+import java.io.IOException;
 
 public final class ChargingApplication extends Application {
     static final String TAG = "XiaomiCharging";
@@ -37,20 +41,28 @@ public final class ChargingApplication extends Application {
         worker.post(restore);
     }
 
-    void setLimit(boolean enabled) throws RemoteException {
-        MiChargeClient.setVote(MiChargeClient.LIMIT, enabled);
+    void setLimit(boolean enabled) throws IOException {
+        CONTROLS.setAndSaveVote(LIMIT_80, enabled, () -> saveLimit(enabled));
         worker.removeCallbacks(restore);
-        if (!prefs.edit().putBoolean(LIMIT_KEY, enabled).commit()) {
-            throw new RemoteException("Cannot save charge limit");
+    }
+
+    private boolean saveLimit(boolean enabled) {
+        boolean previous = prefs.getBoolean(LIMIT_KEY, false);
+        boolean saved = false;
+        try {
+            saved = prefs.edit().putBoolean(LIMIT_KEY, enabled).commit();
+            return saved;
+        } finally {
+            // commit() changes the in-memory value even if the disk write fails.
+            if (!saved) prefs.edit().putBoolean(LIMIT_KEY, previous).apply();
         }
     }
 
     // Only the limit survives a reboot. Bypass and sharing are session requests.
     private void restoreLimit() {
-        if (!prefs.getBoolean(LIMIT_KEY, false)) return;
         try {
-            MiChargeClient.setVote(MiChargeClient.LIMIT, true);
-        } catch (RemoteException | RuntimeException e) {
+            if (prefs.getBoolean(LIMIT_KEY, false)) CONTROLS.setVote(LIMIT_80, true);
+        } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Cannot restore charge limit", e);
             worker.postDelayed(restore, 30000);
         }
@@ -59,10 +71,10 @@ public final class ChargingApplication extends Application {
     private void checkReserve() {
         worker.removeCallbacks(protect);
         try {
-            if (!MiChargeClient.canShare(this) && MiChargeClient.reverse()) {
-                MiChargeClient.setReverse(this, false);
+            if (!Boolean.TRUE.equals(WirelessSharing.canShare(this)) && WirelessSharing.isEnabled()) {
+                WirelessSharing.setEnabled(this, false);
             }
-        } catch (RemoteException | RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Cannot check power sharing", e);
             worker.postDelayed(protect, 5000);
         }

@@ -14,6 +14,7 @@
     <string name="reserve">电量高于 20% 时可开启。</string>
     <string name="waiting">已开启 · 请将两台设备背面贴合并对准线圈</string>
     <string name="transferring">正在为另一台设备充电</string>
+    <string name="not_transferring">已开启 · 当前未向其他设备供电</string>
     <string name="reverse_unavailable">无法读取无线反向充电状态</string>
     <string name="unknown_transfer">已开启 · 无法读取供电状态</string>
 </resources>

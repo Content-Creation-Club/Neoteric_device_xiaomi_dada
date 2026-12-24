@@ -14,6 +14,7 @@
     <string name="reserve">Charge above 20% to share power.</string>
     <string name="waiting">Ready to charge · Align the devices back to back</string>
     <string name="transferring">Charging another device</string>
+    <string name="not_transferring">Sharing enabled · Not charging another device</string>
     <string name="reverse_unavailable">Wireless power sharing unavailable</string>
     <string name="unknown_transfer">Sharing enabled · Transfer status unavailable</string>
 </resources>
