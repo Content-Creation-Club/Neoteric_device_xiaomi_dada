@@ -3,7 +3,10 @@ java_library {
     name: "wake-gestures",
     srcs: ["src/**/*.java"],
     libs: ["services.core"],
-    static_libs: ["vendor.xiaomi.hw.touchfeature-V1-java"],
+    static_libs: [
+        "vendor.xiaomi.hw.touchfeature-V1-java",
+        "wake-gestures-core",
+    ],
     platform_apis: true,
     system_ext_specific: true,
     installable: true,
