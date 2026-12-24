@@ -4,7 +4,7 @@ java_library {
     srcs: ["src/**/*.java"],
     libs: ["services.core"],
     static_libs: [
-        "vendor.xiaomi.hw.touchfeature-V1-java",
+        "touchfeature-client",
         "wake-gestures-core",
     ],
     platform_apis: true,

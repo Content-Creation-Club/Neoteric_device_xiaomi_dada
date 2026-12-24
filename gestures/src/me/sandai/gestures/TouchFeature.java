@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.gestures;
 
+import static me.sandai.touchfeature.TouchPanel.DOUBLE_TAP;
+import static me.sandai.touchfeature.TouchPanel.FOD_AUTH_STATE;
+import static me.sandai.touchfeature.TouchPanel.FOD_ENABLE;
+
 import android.os.Handler;
 import android.os.RemoteException;
-import android.os.ServiceManager;
 import android.util.Slog;
 
-import vendor.xiaomi.hw.touchfeature.ITouchFeature;
+import me.sandai.touchfeature.TouchClient;
+import me.sandai.touchfeature.TouchPanel;
 
-/** Primary display of the retained Xiaomi TouchFeature V1 service. Handler thread only. */
+/** Replay fingerprint and double-tap requests on the gesture worker after a HAL restart. */
 final class TouchFeature {
-    private static final int PRIMARY = 0;
-    private static final int FOD_ENABLE = 10;
-    private static final int DOUBLE_TAP = 14;
-    private static final int FOD_AUTH_STATE = 41;
     private final Handler mHandler;
+    private final TouchClient mClient;
     private final Runnable mRetry = this::apply;
-    private ITouchFeature mRemote;
     private boolean mFingerprint;
     private boolean mDoubleTap;
     private Boolean mAppliedFingerprint;
@@ -25,6 +25,11 @@ final class TouchFeature {
 
     TouchFeature(Handler handler) {
         mHandler = handler;
+        mClient = new TouchClient(handler, () -> {
+            mAppliedFingerprint = null;
+            mAppliedDoubleTap = null;
+            apply();
+        });
     }
 
     void setFingerprintActive(boolean active) {
@@ -37,39 +42,26 @@ final class TouchFeature {
         apply();
     }
 
-    private void connect() throws RemoteException {
-        ITouchFeature remote = ITouchFeature.Stub.asInterface(
-                ServiceManager.checkService(ITouchFeature.DESCRIPTOR + "/default"));
-        if (remote == null) throw new RemoteException("TouchFeature not registered");
-        remote.asBinder().linkToDeath(() -> mHandler.post(() -> {
-            if (mRemote != remote) return;
-            mRemote = null;
-            apply();
-        }), 0);
-        mRemote = remote;
-        mAppliedFingerprint = null;
-        mAppliedDoubleTap = null;
-    }
-
     private void apply() {
         mHandler.removeCallbacks(mRetry);
         try {
-            if (mRemote == null) connect();
+            TouchPanel panel = mClient.panel();
             if (mAppliedFingerprint == null || mAppliedFingerprint != mFingerprint) {
                 // The vendor daemon owns physical contact and the sensor. Only gate the panel.
                 // Mode 41 is a command, not a readable mirror of the hardware state.
                 mAppliedFingerprint = null;
                 if (mFingerprint) {
-                    setMode(FOD_ENABLE, true);
-                    setMode(FOD_AUTH_STATE, true);
+                    setMode(panel, FOD_ENABLE, true);
+                    setMode(panel, FOD_AUTH_STATE, true);
                 } else {
-                    setMode(FOD_AUTH_STATE, false);
-                    setMode(FOD_ENABLE, false);
+                    setMode(panel, FOD_AUTH_STATE, false);
+                    setMode(panel, FOD_ENABLE, false);
                 }
                 mAppliedFingerprint = mFingerprint;
             }
             if (mAppliedDoubleTap == null || mAppliedDoubleTap != mDoubleTap) {
-                setMode(DOUBLE_TAP, mDoubleTap);
+                mAppliedDoubleTap = null;
+                setMode(panel, DOUBLE_TAP, mDoubleTap);
                 mAppliedDoubleTap = mDoubleTap;
             }
             mRetryMs = 1000;
@@ -80,8 +72,8 @@ final class TouchFeature {
         }
     }
 
-    private void setMode(int mode, boolean enabled) throws RemoteException {
-        int status = mRemote.setModeValue(PRIMARY, mode, enabled ? 1 : 0);
+    private static void setMode(TouchPanel panel, int mode, boolean enabled) throws RemoteException {
+        int status = panel.command(mode, enabled ? 1 : 0);
         if (status != 0) throw new RemoteException("TouchFeature mode " + mode + ": " + status);
     }
 }
