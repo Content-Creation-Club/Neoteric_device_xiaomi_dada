@@ -3,23 +3,6 @@
 
     <string name="unavailable">此功能暂不可用。</string>
 
-    <string name="touch_loading">正在读取触控设置…</string>
-    <string name="touch_rejected">未能确认更改，请重新打开触控页面查看当前设置。</string>
-    <string name="touch_title">触控</string>
-    <string name="touch_summary">调节触控响应和边缘防误触</string>
-    <string name="touch_game_category">游戏模式</string>
-    <string name="touch_game_mode_title">游戏触控</string>
-    <string name="touch_game_mode_summary">在游戏中应用以下设置，包括手动指定为游戏温控模式的应用</string>
-    <string name="touch_up_threshold_title">触控响应</string>
-    <string name="touch_tolerance_title">触控容差</string>
-    <string name="touch_aim_sensitivity_title">瞄准灵敏度</string>
-    <string name="touch_tap_stability_title">点击稳定性</string>
-    <string name="touch_general_category">通用</string>
-    <string name="touch_edge_suppression_title">边缘防误触</string>
-    <string name="touch_edge_suppression_level">第 %1$d 级</string>
-    <string name="touch_glove_mode_title">手套模式</string>
-    <string name="touch_glove_mode_summary">提高触控灵敏度，方便戴手套时操作</string>
-
     <string name="saturation_title">饱和度</string>
     <string name="saturation_summary">调节屏幕色彩饱和度</string>
     <string name="saturation_level_title">饱和度</string>
@@ -29,11 +12,6 @@
     <string name="dc_dimming_summary">减少低亮度下的屏幕闪烁</string>
     <string name="dc_dimming_switch_title">使用 DC 调光</string>
     <string name="dc_dimming_footer">DC 调光通过降低面板电流调节亮度，可减少低亮度下的闪烁，但可能导致色彩不均。</string>
-
-    <string name="refresh_rate_title">应用刷新率</string>
-    <string name="refresh_rate_summary">为不同应用指定屏幕刷新率</string>
-    <string name="refresh_rate_default">跟随系统</string>
-    <string name="refresh_rate_hz">%1$d Hz</string>
 
     <string name="fps_info_title">帧率悬浮窗</string>
     <string name="fps_info_summary">在其他应用上方显示帧率和系统负载</string>

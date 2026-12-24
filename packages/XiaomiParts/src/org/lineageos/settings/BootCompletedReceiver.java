@@ -24,9 +24,7 @@ import android.util.Log;
 
 import org.lineageos.settings.dcdimming.DcDimmingUtils;
 import org.lineageos.settings.fpsinfo.FpsInfoUtils;
-import org.lineageos.settings.refreshrate.RefreshRateUtils;
 import org.lineageos.settings.saturation.SaturationUtils;
-import org.lineageos.settings.touch.TouchUtils;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
 
@@ -37,11 +35,8 @@ public class BootCompletedReceiver extends BroadcastReceiver {
     public void onReceive(final Context context, Intent intent) {
         if (DEBUG) Log.d(TAG, "Received boot completed intent");
         if (!android.os.Process.myUserHandle().isSystem()) return;
-        TouchUtils.onBootCompleted(context);
         SaturationUtils.onBootCompleted(context);
         DcDimmingUtils.onBootCompleted(context);
-        RefreshRateUtils.onBootCompleted(context);
         FpsInfoUtils.onBootCompleted(context);
-        context.startService(new Intent(context, DisplayProfileService.class));
     }
 }
