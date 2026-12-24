@@ -1,1 +1,1 @@
-dash_thermal  u:object_r:app_scheduling_service:s0
+app_scheduling  u:object_r:app_scheduling_service:s0
