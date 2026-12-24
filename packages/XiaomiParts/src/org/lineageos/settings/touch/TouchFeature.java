@@ -87,7 +87,7 @@ public final class TouchFeature implements IBinder.DeathRecipient {
             }
             TouchUtils.applySavedSettings(mContext, this);
             mContext.startService(new android.content.Intent(mContext,
-                    org.lineageos.settings.thermal.ThermalService.class));
+                    org.lineageos.settings.DisplayProfileService.class));
         });
     }
 

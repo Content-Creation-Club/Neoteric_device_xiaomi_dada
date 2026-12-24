@@ -1,20 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
 
-    <string name="thermal_title">应用温控</string>
-    <string name="thermal_summary">为不同应用选择温控模式</string>
-    <string name="thermal_default">自动</string>
-    <string name="thermal_normal">标准</string>
-    <string name="thermal_navigation">导航</string>
-    <string name="thermal_enable">启用应用温控</string>
-    <string name="thermal_explanation">自动识别游戏、地图和视频应用，也可在下方手动选择模式。锁屏或开启省电模式时暂停。</string>
     <string name="unavailable">此功能暂不可用。</string>
-    <string name="thermal_browser">日常</string>
-    <string name="thermal_camera">相机</string>
-    <string name="thermal_dialer">通话</string>
-    <string name="thermal_gaming">游戏</string>
-    <string name="thermal_streaming">视频</string>
-
 
     <string name="touch_loading">正在读取触控设置…</string>
     <string name="touch_rejected">未能确认更改，请重新打开触控页面查看当前设置。</string>
@@ -33,24 +20,20 @@
     <string name="touch_glove_mode_title">手套模式</string>
     <string name="touch_glove_mode_summary">提高触控灵敏度，方便戴手套时操作</string>
 
-
     <string name="saturation_title">饱和度</string>
     <string name="saturation_summary">调节屏幕色彩饱和度</string>
     <string name="saturation_level_title">饱和度</string>
     <string name="saturation_level_summary">设为 100 时使用当前色彩模式的默认饱和度</string>
-
 
     <string name="dc_dimming_title">DC 调光</string>
     <string name="dc_dimming_summary">减少低亮度下的屏幕闪烁</string>
     <string name="dc_dimming_switch_title">使用 DC 调光</string>
     <string name="dc_dimming_footer">DC 调光通过降低面板电流调节亮度，可减少低亮度下的闪烁，但可能导致色彩不均。</string>
 
-
     <string name="refresh_rate_title">应用刷新率</string>
     <string name="refresh_rate_summary">为不同应用指定屏幕刷新率</string>
     <string name="refresh_rate_default">跟随系统</string>
     <string name="refresh_rate_hz">%1$d Hz</string>
-
 
     <string name="fps_info_title">帧率悬浮窗</string>
     <string name="fps_info_summary">在其他应用上方显示帧率和系统负载</string>
@@ -69,7 +52,6 @@
     <string name="fps_info_gpu_busy">GPU %1$d%%</string>
     <string name="fps_info_gpu_clock">GPU %1$d MHz</string>
     <string name="fps_info_battery_temp">电池 %1$.1f °C</string>
-
 
     <string name="clear_speaker_title">扬声器清灰</string>
     <string name="clear_speaker_summary">播放低频声音，帮助排出扬声器中的积水</string>

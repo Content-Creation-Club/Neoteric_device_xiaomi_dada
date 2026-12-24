@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+
+android_app {
+    name: "AppScheduling",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    static_libs: ["app-scheduling-ui"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    required: ["privapp-permissions-me.sandai.scheduling"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-me.sandai.scheduling",
+    src: "privapp-permissions-me.sandai.scheduling.xml",
+    filename_from_src: true,
+    relative_install_path: "permissions",
+    system_ext_specific: true,
+}

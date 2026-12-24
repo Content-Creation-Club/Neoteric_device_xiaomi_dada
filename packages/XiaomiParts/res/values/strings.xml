@@ -15,20 +15,7 @@
      limitations under the License.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Thermal Profiles -->
-    <string name="thermal_title">Thermal Profiles</string>
-    <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
-    <string name="thermal_default">Automatic</string>
-    <string name="thermal_normal">Normal</string>
-    <string name="thermal_navigation">Navigation</string>
-    <string name="thermal_enable">Use per-app thermal profiles</string>
-    <string name="thermal_explanation">Automatically recognize games, maps and video apps, or choose a profile below. Pauses when locked or in Battery Saver.</string>
     <string name="unavailable">This feature is currently unavailable.</string>
-    <string name="thermal_browser">Everyday</string>
-    <string name="thermal_camera">Camera</string>
-    <string name="thermal_dialer">Dialer</string>
-    <string name="thermal_gaming">Gaming</string>
-    <string name="thermal_streaming">Streaming</string>
 
     <!-- Touch -->
     <string name="touch_loading">Reading touch settings…</string>

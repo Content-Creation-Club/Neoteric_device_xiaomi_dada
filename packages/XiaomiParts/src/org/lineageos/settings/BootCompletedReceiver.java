@@ -26,7 +26,6 @@ import org.lineageos.settings.dcdimming.DcDimmingUtils;
 import org.lineageos.settings.fpsinfo.FpsInfoUtils;
 import org.lineageos.settings.refreshrate.RefreshRateUtils;
 import org.lineageos.settings.saturation.SaturationUtils;
-import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.touch.TouchUtils;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -43,6 +42,6 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         DcDimmingUtils.onBootCompleted(context);
         RefreshRateUtils.onBootCompleted(context);
         FpsInfoUtils.onBootCompleted(context);
-        ThermalUtils.startService(context);
+        context.startService(new Intent(context, DisplayProfileService.class));
     }
 }

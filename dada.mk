@@ -14,8 +14,10 @@ PRODUCT_PACKAGES += \
     WifiResDada
 
 PRODUCT_PACKAGES += \
+    AppScheduling \
     XiaomiCharging \
     XiaomiDolby \
+    PowerKeeperCompat \
     XiaomiParts
 
 # Use the system clients only; the retained vendor runs the perf HAL.

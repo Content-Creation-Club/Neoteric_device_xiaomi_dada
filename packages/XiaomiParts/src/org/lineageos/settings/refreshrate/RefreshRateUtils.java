@@ -20,7 +20,7 @@ import java.util.TreeSet;
 public final class RefreshRateUtils {
 
     /** Per-package refresh rate in Hz, keyed by package name. */
-    static final String PREFS_NAME = "refresh_rate_apps";
+    public static final String PREFS_NAME = "refresh_rate_apps";
     static final String REFRESH_RATE_DEFAULT = "0";
 
     // The user's own settings, saved while an app forces a refresh rate
