@@ -39,17 +39,28 @@ PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946682710401939.xml \
     $(HARDWARE_PATH)/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630947212918452371.xml
 
-# Use the retained sun profiles rather than the generic V1_0 profile set.
 PRODUCT_PRODUCT_PROPERTIES += media.settings.xml=/vendor/etc/media_profiles_sun.xml
 
-# The retained vendor enables LE profiles but not classic headset services.
+PRODUCT_COPY_FILES += \
+    $(HARDWARE_PATH)/network/disable-minetd.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/disable-minetd.rc
+
+PRODUCT_SOONG_NAMESPACES += $(QCOM_COMMON_PATH)/system/overlay
+PRODUCT_PACKAGES += NcmTetheringResCommon_Sys
+
 PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.a2dp.source.enabled=true \
     bluetooth.profile.avrcp.target.enabled=true \
+    bluetooth.profile.bas.client.enabled=true \
     bluetooth.profile.hfp.ag.enabled=true \
+    bluetooth.profile.hid.device.enabled=true \
+    bluetooth.profile.hid.host.enabled=true \
+    bluetooth.profile.map.server.enabled=true \
+    bluetooth.profile.opp.enabled=true \
+    bluetooth.profile.pan.nap.enabled=true \
+    bluetooth.profile.pan.panu.enabled=true \
+    bluetooth.profile.pbap.server.enabled=true \
     ro.bluetooth.leaudio_offload.supported=true
 
-# QTI audioserver registers the AIDL parameter adapter from system_ext.
 PRODUCT_PACKAGES += libaudiohalvendorextn
 PRODUCT_SYSTEM_EXT_PROPERTIES += ro.audio.ihaladaptervendorextension_enabled=true
 
