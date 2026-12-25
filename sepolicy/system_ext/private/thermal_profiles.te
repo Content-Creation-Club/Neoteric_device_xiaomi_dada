@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+type thermal_profiles_service, service_manager_type, system_server_service;
+add_service(system_server, thermal_profiles_service)
+allow { system_app platform_app } thermal_profiles_service:service_manager find;
+userdebug_or_eng(`allow { shell su } thermal_profiles_service:service_manager find;')
+
+type sysfs_thermal_sconfig, fs_type, sysfs_type;
+allow system_server sysfs_thermal_sconfig:file { read write open getattr watch watch_reads };
+allow system_app sysfs_thermal_sconfig:file { read write open getattr };
+allow vendor_init sysfs_thermal_sconfig:file { read write open getattr setattr };
+allow healthd sysfs_thermal_sconfig:file r_file_perms;
+
+type mi_thermald, domain;
+type mi_ambient, domain;
+type vendor_limits-hal, domain;
+type vendor_thermal-engine, domain;
+type vendor_hal_perf_default, domain;
+type hal_micharge_default, domain;
+type hal_mimd_default, domain;
+type vendor_qlm_service, domain;
+type vendor_qcc_trd_2, domain;
+type cameramind_app, domain;
+allow { mi_thermald mi_ambient vendor_limits-hal vendor_thermal-engine vendor_hal_perf_default } sysfs_thermal_sconfig:file rw_file_perms;
+allow { hal_thermal_server -coredomain } sysfs_thermal_sconfig:file rw_file_perms;
+allow {
+    hal_micharge_default
+    hal_mimd_default
+    vendor_qlm_service
+    vendor_qcc_trd_2
+    cameramind_app
+} sysfs_thermal_sconfig:file r_file_perms;

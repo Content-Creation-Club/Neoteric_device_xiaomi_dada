@@ -15,7 +15,8 @@ PRODUCT_PACKAGES += \
     WifiOverlay
 
 PRODUCT_PACKAGES += \
-    AppScheduling \
+    ThermalProfilesApp \
+    DisplayProfilesApp \
     XiaomiCharging \
     XiaomiDolby \
     PowerKeeperCompat
@@ -25,15 +26,15 @@ include $(QCOM_COMMON_PATH)/system/perf/qti-perf.mk
 # The workload classifier needs libtflite from vendor/perf/qti-perf.mk.
 PRODUCT_PACKAGES += libtflite
 
-PRODUCT_PACKAGES += dual-ambient-light brightness-memory wake-gestures app-scheduling-service
+PRODUCT_PACKAGES += dual-ambient-light brightness-memory wake-gestures thermal-profiles-service
 PRODUCT_SYSTEM_SERVER_JARS_EXTRA += \
     system_ext:dual-ambient-light \
     system_ext:brightness-memory \
     system_ext:wake-gestures \
-    system_ext:app-scheduling-service
+    system_ext:thermal-profiles-service
 
 PRODUCT_COPY_FILES += \
-    $(HARDWARE_PATH)/configs/scheduling.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/app-scheduling.xml \
+    $(HARDWARE_PATH)/configs/thermal-profiles.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/thermal-profiles.xml \
     $(HARDWARE_PATH)/display/dual_ambient_light.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/dual_ambient_light.xml \
     $(HARDWARE_PATH)/display/brightness_memory.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/brightness_memory.xml \
     $(HARDWARE_PATH)/display/panel.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946682710401939.xml \

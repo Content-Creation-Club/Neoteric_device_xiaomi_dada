@@ -3,6 +3,6 @@
     <string name="config_brightnessCurvePolicy" translatable="false">me.sandai.display.memory.BrightnessMemoryPolicy</string>
     <string-array name="config_deviceSpecificSystemServices" translatable="false">
         <item>me.sandai.gestures.WakeGestureService</item>
-        <item>me.sandai.scheduling.server.SchedulingService</item>
+        <item>me.sandai.thermal.server.ThermalProfilesService</item>
     </string-array>
 </resources>

@@ -1,1 +1,1 @@
-genfscon sysfs /devices/virtual/thermal/thermal_message/sconfig u:object_r:sysfs_scheduling:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/sconfig u:object_r:sysfs_thermal_sconfig:s0

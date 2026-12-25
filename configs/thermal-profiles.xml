@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<profiles>
+<thermal-profiles>
     <!-- PowerKeeper assets/overlay/dada/local.config: thermal_group after ForegroundGroupListener precedence. -->
-    <foreground id="3" name="game">
+    <foreground id="3" name="game" section="game">
         com.HoYoverse.hkrpgoversea
         com.activision.callofduty.shooter
         com.activision.callofduty.warzone
@@ -49,13 +49,13 @@
         com.ucool.heroesarena
         jp.konami.pesam
     </foreground>
-    <foreground id="6" name="pubg">
+    <foreground id="6" name="pubg" section="game">
         com.pubg.imobile
         com.tencent.tmgp.pubgm
         com.tencent.tmgp.pubgmhd
         com.tencent.tmgp.pubgmhdce
     </foreground>
-    <foreground id="10" name="game2">
+    <foreground id="10" name="game2" section="game">
         com.epicgames.fortnite
         com.huoshe.mndwdzz.mi
         com.netease.dwrg
@@ -80,11 +80,11 @@
         com.tencent.tmgp.codty
         com.tencent.tmgp.gnyx
     </foreground>
-    <foreground id="7" name="camera">
+    <foreground id="7" name="camera" section="other">
         com.android.camera
         com.miui.gallery
     </foreground>
-    <foreground id="4" name="evaluation">
+    <foreground id="4" name="evaluation" section="other">
         android.test.app
         cn.opda.android.activity
         com.android.gputest
@@ -150,7 +150,7 @@
         ws.j7uxli.a6urcd
         ws.k6t2we.b4zyjdjv
     </foreground>
-    <foreground id="5" name="class0">
+    <foreground id="5" name="class0" section="general">
         app.mycountrydelight.in.countrydelight
         cn.wps.moffice_eng
         com.Dominos
@@ -313,10 +313,10 @@
         org.telegram.messenger
         us.zoom.videomeetings
     </foreground>
-    <foreground id="9" name="arvr">
+    <foreground id="9" name="arvr" section="other">
         com.futuremark.dmandroid.application
     </foreground>
-    <foreground id="11" name="navigation">
+    <foreground id="11" name="navigation" section="other">
         com.MobileTicket
         com.autonavi.minimap
         com.baidu.BaiduMap
@@ -340,7 +340,7 @@
         in.swiggy.deliveryapp
         rge.tech.usuarios
     </foreground>
-    <foreground id="13" name="video">
+    <foreground id="13" name="video" section="general">
         air.tv.douyu.android
         cn.cntv
         com.amazon.avod.thirdpartyclient
@@ -395,7 +395,7 @@
         tv.twitch.android.app
         vinkle.video.editor
     </foreground>
-    <foreground id="1" name="huanji">
+    <foreground id="1" name="huanji" section="other">
         com.google.android.apps.restore
         com.hema.spottransfer
         com.miui.huanji
@@ -407,7 +407,7 @@
         share.sharekaro.pro
         sharefiles.sharemusic.shareapps.filetransfer
     </foreground>
-    <foreground id="14" name="demo">
+    <foreground id="14" name="demo" section="other">
         com.xiaomi.mihomemanager
     </foreground>
     <camera-activities>
@@ -464,23 +464,43 @@
     <floating id="4">com.ss.android.lark</floating>
     <floating id="5">com.tencent.wework</floating>
     <camera-app>org.lineageos.aperture</camera-app>
-    <profile id="0" table="normal" section="general" label="thermal_normal" category="true" />
-    <profile id="7" table="class0" section="general" label="thermal_browser" category="true" />
-    <profile id="10" table="navigation" section="other" label="thermal_navigation" category="true" />
-    <profile id="11" table="video" section="general" label="thermal_streaming" category="true" />
-    <profile id="15" table="camera" section="other" label="thermal_camera" category="true" />
-    <profile id="5" table="phone" section="other" label="thermal_dialer" category="true" />
-    <profile id="19" table="mgame" section="game" label="thermal_gaming" category="true" />
-    <profile id="18" table="tgame" section="game" label="thermal_performance_game" />
-    <profile id="16" table="4k" section="other" label="thermal_recording" />
-    <profile id="14" table="videochat" section="other" label="thermal_video_call" />
-    <profile id="1" table="huanji" section="other" label="thermal_transfer" />
-    <profile id="9" table="arvr" section="other" label="thermal_arvr" />
-    <profile id="6" table="nolimits" section="other" label="thermal_evaluation" />
-    <profile id="17" table="4k" />
-    <profile id="50" table="per-normal" display="0" />
-    <profile id="57" table="per-class0" display="7" />
-    <profile id="61" table="per-video" display="11" />
-    <profile id="700" table="cgame" />
-    <profile id="701" table="cclassvideo" />
-</profiles>
+
+    <!-- CallSwitch targets for dada /odm/etc/setting.xml. -->
+    <switch group="game" normal="19" performance="18" />
+    <switch group="camera" normal="15" />
+
+    <!-- Curated user-selectable profiles on dada. -->
+    <profile id="0" section="general" table="normal" title="Default" title-zh="默认"
+        summary="Default scheduling policy, suitable for most apps"
+        summary-zh="默认调度策略，适用于大部分应用" />
+    <profile id="7" section="general" table="class0" title="Everyday apps" title-zh="日常应用"
+        summary="Designed for frequently used foreground apps"
+        summary-zh="为日常高频前台应用设计" />
+    <profile id="11" section="general" table="video" title="Video playback" title-zh="视频播放"
+        summary="Keeps extended video playback cooler and stable"
+        summary-zh="降低长时间视频播放的发热，并保持稳定" />
+    <profile id="19" section="game" table="mgame" title="Standard" title-zh="标准"
+        summary="Standard game thermal limits"
+        summary-zh="标准游戏温控策略" />
+    <profile id="18" section="game" table="tgame" title="Enhanced" title-zh="增强"
+        summary="Performance-mode game thermal limits without changing other apps"
+        summary-zh="使用性能模式的游戏温控策略，不影响其他应用" />
+    <profile id="6" section="other" table="nolimits" title="Evaluation" title-zh="跑分"
+        summary="Benchmark thermal limits with higher power use"
+        summary-zh="放宽跑分场景温控上限，可能增加耗电" />
+    <profile id="10" section="other" table="navigation" title="Navigation" title-zh="导航" />
+    <profile id="15" section="other" table="camera" title="Camera &amp; Gallery" title-zh="相机/相册" />
+    <profile id="5" section="other" table="phone" title="Voice calls" title-zh="通话" />
+    <profile id="14" section="other" table="videochat" title="Video calls" title-zh="视频通话" />
+    <profile id="1" section="other" table="huanji" title="Device transfer" title-zh="换机" />
+    <profile id="9" section="other" table="arvr" title="AR/VR" title-zh="AR/VR" />
+
+    <!-- Fold automatic backend-only profiles onto their base UI profile. -->
+    <display from="50" to="0" table="per-normal" />
+    <display from="57" to="7" table="per-class0" />
+    <display from="61" to="11" table="per-video" />
+    <display from="16" to="15" table="4k" />
+    <display from="17" to="15" table="4k" />
+    <display from="700" to="19" table="cgame" />
+    <display from="701" to="11" table="cclassvideo" />
+</thermal-profiles>

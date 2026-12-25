@@ -1,1 +1,1 @@
-app_scheduling  u:object_r:app_scheduling_service:s0
+thermal_profiles  u:object_r:thermal_profiles_service:s0
