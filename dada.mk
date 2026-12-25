@@ -44,3 +44,7 @@ $(call inherit-product, hardware/xiaomi/dada/dada.mk)
 
 PRODUCT_COPY_FILES += \
     device/xiaomi/dada/permissions/privapp-permissions-velvet.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-velvet.xml
+
+PRODUCT_PACKAGES += OpenEUICC
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.xml
