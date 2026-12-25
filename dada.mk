@@ -41,6 +41,9 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PRODUCT_PROPERTIES += media.settings.xml=/vendor/etc/media_profiles_sun.xml
 
+# Bit 7 skips CHECKER_MIALGO_SD, which traps while formatting its EV list.
+PRODUCT_PRODUCT_PROPERTIES += persist.vendor.camera.aiasd.CloseChecker=128
+
 PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/network/disable-minetd.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/disable-minetd.rc
 
