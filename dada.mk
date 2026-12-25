@@ -7,10 +7,12 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -vendor/nxp/opensource/libnfc_halimpl_extn
 
 PRODUCT_PACKAGES += \
-    FrameworkResDada \
-    SettingsResDada \
-    SystemUIResDada \
-    WifiResDada
+    CarrierConfigOverlay \
+    FrameworkOverlay \
+    SettingsOverlay \
+    SystemUIOverlay \
+    TelephonyOverlay \
+    WifiOverlay
 
 PRODUCT_PACKAGES += \
     AppScheduling \
@@ -58,11 +60,11 @@ PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/audio/audio_policy_engine_product_strategies_mi.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/audio-policy/audio_policy_engine_product_strategies_mi.xml \
     $(HARDWARE_PATH)/audio/audio_policy_engine_stream_volumes_mi.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/audio-policy/audio_policy_engine_stream_volumes_mi.xml
 
-# The stock vendor exposes IImsRadio and IQcRilAudio for each slot.
-# QtiTelephony forwards the modem's voice session parameters to AudioManager.
+# Keep DSDS discoverable when only one modem is active.
+PRODUCT_SYSTEM_EXT_PROPERTIES += telephony.active_modems.max_count=2
+
 PRODUCT_SOONG_NAMESPACES += vendor/qcom/common/system/telephony
-PRODUCT_PACKAGES += ims TelephonyResDada CarrierConfigResDada
-PRODUCT_PACKAGES += QtiTelephony qcrilhook qcrilmsgtunnel
+PRODUCT_PACKAGES += ims QtiTelephony qcrilhook qcrilmsgtunnel
 PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/ims/permissions.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-ims.xml \
     vendor/qcom/common/system/telephony/proprietary/system_ext/etc/permissions/qcrilhook.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/qcrilhook.xml \

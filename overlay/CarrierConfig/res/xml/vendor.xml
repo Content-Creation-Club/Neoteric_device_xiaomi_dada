@@ -3,4 +3,10 @@
     <carrier_config cid="1435" name="China Mobile">
         <boolean name="carrier_volte_available_bool" value="true" />
     </carrier_config>
+    <carrier_config cid="1436" name="China Unicom">
+        <boolean name="carrier_volte_available_bool" value="true" />
+    </carrier_config>
+    <carrier_config cid="2237" name="China Telecom">
+        <boolean name="carrier_volte_available_bool" value="true" />
+    </carrier_config>
 </carrier_config_list>
