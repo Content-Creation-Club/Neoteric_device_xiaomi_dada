@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-HARDWARE_PATH := $(call my-dir)
+HARDWARE_PATH := $(LOCAL_PATH)
 PRODUCT_SOONG_NAMESPACES += $(HARDWARE_PATH)
 
-# The stock vendor supplies the NFC HAL and its vendor extension.
 PRODUCT_SOURCE_ROOT_DIRS += \
     -vendor/nxp/opensource/halimpl \
     -vendor/nxp/opensource/libnfc_halimpl_extn
@@ -17,13 +16,11 @@ PRODUCT_PACKAGES += \
     AppScheduling \
     XiaomiCharging \
     XiaomiDolby \
-    PowerKeeperCompat \
-    XiaomiParts
+    PowerKeeperCompat
 
-# Use the system clients only; the retained vendor runs the perf HAL.
 QCOM_COMMON_PATH := device/qcom/common
 include $(QCOM_COMMON_PATH)/system/perf/qti-perf.mk
-# The system-side workload classifier needs the platform library from the omitted vendor makefile.
+# The workload classifier needs libtflite from vendor/perf/qti-perf.mk.
 PRODUCT_PACKAGES += libtflite
 
 PRODUCT_PACKAGES += dual-ambient-light brightness-memory wake-gestures app-scheduling-service
@@ -54,7 +51,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PACKAGES += libaudiohalvendorextn
 PRODUCT_SYSTEM_EXT_PROPERTIES += ro.audio.ihaladaptervendorextension_enabled=true
 
-# The CN ODM audio policy uses extensions absent in the AOSP AIDL converters.
+# AOSP AIDL converters cannot parse the ODM audio policy extensions.
 PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/audio/policy.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/audio-policy.rc \
     $(HARDWARE_PATH)/audio/audio_module_config_primary.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/audio-policy/audio_module_config_primary.xml \

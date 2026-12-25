@@ -71,8 +71,7 @@ public final class WakeGestureService extends SystemService implements GestureDe
     }
 
     private Sensor findPickupSensor() {
-        // SystemUI already handles the standard one-shot sensor. The stock HAL exposes
-        // two special-reporting variants; use the wake-up one like Lineage's HalProxy.
+        // SystemUI handles the standard one-shot sensor.
         if (mSensors.getDefaultSensor(Sensor.TYPE_PICK_UP_GESTURE) != null) return null;
         for (Sensor sensor : mSensors.getSensorList(Sensor.TYPE_ALL)) {
             if (!sensor.isWakeUpSensor()

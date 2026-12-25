@@ -4,8 +4,6 @@ add_service(system_server, app_scheduling_service)
 allow { system_app platform_app } app_scheduling_service:service_manager find;
 userdebug_or_eng(`allow { shell su } app_scheduling_service:service_manager find;')
 
-# Narrow the new system_server write to thermal_message/sconfig. Retain the
-# CN vendor/ODM thermal clients on that node without changing other sensors.
 type sysfs_scheduling, fs_type, sysfs_type;
 allow system_server sysfs_scheduling:file { read write open getattr watch watch_reads };
 allow system_app sysfs_scheduling:file { read write open getattr };
