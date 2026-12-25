@@ -7,5 +7,6 @@
         <item>电影</item>
         <item>音乐</item>
         <item>人声</item>
+        <item>自定义</item>
     </string-array>
 </resources>
