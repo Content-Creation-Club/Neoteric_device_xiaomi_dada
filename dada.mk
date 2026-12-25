@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Xiaomi 15 CN: build the framework-side images against the original sun vendor.
 TARGET_BOARD_PLATFORM := sun
 TARGET_PROVIDES_POWERHAL := true
 IS_OFFICIAL := false
@@ -24,8 +23,6 @@ PRODUCT_BUILD_PRODUCT_IMAGE := true
 PRODUCT_BUILD_SUPER_PARTITION := false
 PRODUCT_BUILD_SUPER_EMPTY_IMAGE := false
 
-# Keep the stock hardware stack and boot chain together. This is an image target,
-# not a target for producing a full OTA.
 PRODUCT_BUILD_VENDOR_IMAGE := false
 PRODUCT_BUILD_ODM_IMAGE := false
 PRODUCT_BUILD_VENDOR_DLKM_IMAGE := false

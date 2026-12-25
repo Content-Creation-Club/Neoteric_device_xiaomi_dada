@@ -20,7 +20,6 @@ kernel:
 external_modules := $(addprefix $(kleaf_bin)/,$(file <$(LOCAL_PATH)/modules.external))
 system_dlkm_modules := $(addprefix $(gki_dir)/,$(notdir $(file <$(LOCAL_PATH)/modules.load.system_dlkm)))
 
-# The ramdisk takes zram and zsmalloc from the selected GKI.
 kleaf-module-path = $(or $(filter %/$(1),$(external_modules) $(system_dlkm_modules)),$(kleaf_bin)/sun/$(1))
 ramdisk_modules := $(foreach m,$(file <$(LOCAL_PATH)/modules.load.recovery),$(call kleaf-module-path,$(m)))
 vendor_dlkm_modules := $(foreach m,$(file <$(LOCAL_PATH)/modules.load.vendor_dlkm),$(call kleaf-module-path,$(m)))
@@ -42,7 +41,6 @@ boot_kernel := $(built_gki)/Image
 gki_metadata := $(kernel_metadata)
 endif
 
-# Header v4: the generic ramdisk stays in init_boot.
 bootimage: $(PRODUCT_OUT)/boot.img
 $(PRODUCT_OUT)/boot.img: $(boot_kernel) $(MKBOOTIMG) $(AVBTOOL)
 	$(hide) mkdir -p $(dir $@)

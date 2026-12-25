@@ -16,14 +16,12 @@ TARGET_USERIMAGES_USE_F2FS := true
 BOARD_AVB_ENABLE := true
 USE_XML_AUDIO_POLICY_CONF := 1
 
-# The stock fstab mounts these as separate EROFS logical partitions.
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_COPY_OUT_SYSTEM_EXT := system_ext
 TARGET_COPY_OUT_PRODUCT := product
 
-# Describe retained mount points without building replacement vendor images.
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
