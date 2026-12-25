@@ -1,3 +1,5 @@
 <resources>
     <bool name="config_setColorTransformAccelerated">true</bool>
+    <bool name="config_displayWhiteBalanceAvailable">true</bool>
+    <string name="config_displayWhiteBalanceColorTemperatureSensorName" translatable="false">xiaomi.sensor.dual_cct</string>
 </resources>
