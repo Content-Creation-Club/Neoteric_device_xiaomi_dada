@@ -67,13 +67,14 @@ $(PRODUCT_OUT)/vendor_boot.img: $(ramdisk_archive) $(boot_files)/dtb $(boot_file
 	$(hide) $(AVBTOOL) add_hash_footer $(avb_footer_args) --image $@ --partition_name vendor_boot \
 	    --partition_size 100663296
 
-dlkm_deps := $(module_stage_deps) $(LOCAL_PATH)/file_contexts $(MKEROFS) $(AVBTOOL)
+dlkm_deps := $(module_stage_deps) $(LOCAL_PATH)/file_contexts $(MKEROFS) $(AVBTOOL) $(HOST_OUT_EXECUTABLES)/fec
 system_dlkmimage: $(PRODUCT_OUT)/system_dlkm.img
 $(PRODUCT_OUT)/system_dlkm.img: $(dlkm_deps) $(system_dlkm_modules) $(gki_metadata) \
         $(LOCAL_PATH)/modules.load.system_dlkm $(wildcard $(vendor_files)/system_dlkm/etc/*)
 	$(hide) python3 $(module_stager) system_dlkm $@ $(DEPMOD) --release $(firstword $(gki_metadata)) \
 	    --etc $(vendor_files)/system_dlkm/etc --mkfs $(MKEROFS) --modules $(system_dlkm_modules)
-	$(hide) $(AVBTOOL) add_hashtree_footer $(avb_footer_args) --image $@ --partition_name system_dlkm \
+	$(hide) PATH=$(HOST_OUT_EXECUTABLES):$$PATH $(AVBTOOL) add_hashtree_footer $(avb_footer_args) \
+	    --image $@ --partition_name system_dlkm \
 	    --partition_size 15282176 --prop com.android.build.system_dlkm.os_version:15
 
 vendor_dlkmimage: $(PRODUCT_OUT)/vendor_dlkm.img
@@ -81,7 +82,8 @@ $(PRODUCT_OUT)/vendor_dlkm.img: $(dlkm_deps) $(vendor_dlkm_modules) $(module_blo
         $(LOCAL_PATH)/modules.load.vendor_dlkm $(wildcard $(vendor_files)/vendor_dlkm/etc/*)
 	$(hide) python3 $(module_stager) vendor_dlkm $@ $(DEPMOD) --release $(kernel_release) \
 	    --etc $(vendor_files)/vendor_dlkm/etc --mkfs $(MKEROFS) --blocklist $(module_blocklist) --modules $(vendor_dlkm_modules)
-	$(hide) $(AVBTOOL) add_hashtree_footer $(avb_footer_args) --image $@ --partition_name vendor_dlkm \
+	$(hide) PATH=$(HOST_OUT_EXECUTABLES):$$PATH $(AVBTOOL) add_hashtree_footer $(avb_footer_args) \
+	    --image $@ --partition_name vendor_dlkm \
 	    --partition_size 88543232 --prop com.android.build.vendor_dlkm.os_version:15
 
 .PHONY: dada-kernel-images dada-boot-images dada-dlkm-images
