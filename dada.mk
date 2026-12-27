@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 TARGET_BOARD_PLATFORM := sun
+TARGET_PROVIDES_FACE_HAL := true
 TARGET_PROVIDES_POWERHAL := true
 IS_OFFICIAL := false
 
