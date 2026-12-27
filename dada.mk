@@ -4,6 +4,10 @@ TARGET_PROVIDES_FACE_HAL := true
 TARGET_PROVIDES_POWERHAL := true
 IS_OFFICIAL := false
 
+# Give the speaker 16 ms to wake before the GMS click. First copy wins.
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/dada/product/media/audio/ui/Effect_Tick.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/Effect_Tick.ogg
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/android_t_baseline.mk)
