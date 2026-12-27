@@ -68,6 +68,11 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PACKAGES += libaudiohalvendorextn
 PRODUCT_SYSTEM_EXT_PROPERTIES += ro.audio.ihaladaptervendorextension_enabled=true
 
+# Override the stock 150-step media scale with AudioService's phone defaults.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.config.media_vol_steps=15 \
+    ro.config.media_vol_default=5
+
 # AOSP AIDL converters cannot parse the ODM audio policy extensions.
 PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/audio/policy.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/audio-policy.rc \
