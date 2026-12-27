@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 YorokobiMaster
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- DMS parameter 113 replaces the entire headphone rendering configuration. -->
+    <bool name="dolby_stereo_widening_supported">false</bool>
+
+    <!-- Stock DMS subtracts 4 from manual selections >= 4 in normal mode.
+         Indexed by DAX ID, not menu order. Voice (8) is selected with 12. -->
+    <integer-array name="dolby_profile_selection_ids" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+    </integer-array>
+
+    <!-- ODM dax-default.xml -->
+    <string-array name="dolby_profile_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>8</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="dolby_profile_entries">
+        <item>Dynamic</item>
+        <item>Movie</item>
+        <item>Music</item>
+        <item>Voice</item>
+        <item>Custom</item>
+        <item>Mobility default</item>
+        <item>On the go</item>
+        <item>Commute</item>
+        <item>Travel</item>
+    </string-array>
+</resources>
