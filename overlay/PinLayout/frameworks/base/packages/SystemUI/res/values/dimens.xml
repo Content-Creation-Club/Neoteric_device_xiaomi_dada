@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sensor centre (600, 2036), radius 82. The PIN container ends 60dp above
+         the panel bottom: 2670 - 195 - (2036 + 82) = 357px at 520dpi. -->
+    <dimen name="pin_udfps_icon_size">164px</dimen>
+    <dimen name="pin_udfps_bottom_margin">357px</dimen>
+    <dimen name="pin_udfps_keypad_gap">40dp</dimen>
+    <dimen name="pin_eca_bottom_margin">12dp</dimen>
+</resources>

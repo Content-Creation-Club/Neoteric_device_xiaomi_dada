@@ -2,6 +2,10 @@
 HARDWARE_PATH := $(LOCAL_PATH)
 PRODUCT_SOONG_NAMESPACES += $(HARDWARE_PATH)
 
+$(call inherit-product, hardware/pin-layout/pin-layout.mk)
+DEVICE_PACKAGE_OVERLAYS += $(HARDWARE_PATH)/overlay/PinLayout
+PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += $(HARDWARE_PATH)/overlay/PinLayout
+
 PRODUCT_SOURCE_ROOT_DIRS += \
     -vendor/nxp/opensource/halimpl \
     -vendor/nxp/opensource/libnfc_halimpl_extn
