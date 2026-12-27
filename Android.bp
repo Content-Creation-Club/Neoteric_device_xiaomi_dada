@@ -5,3 +5,9 @@ soong_namespace {}
 package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
+
+mkdir {
+    name: "product_vm-system_mountpoint",
+    dir: "vm-system",
+    product_specific: true,
+}

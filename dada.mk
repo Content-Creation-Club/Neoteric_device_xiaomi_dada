@@ -49,6 +49,16 @@ PRODUCT_PRODUCT_PROPERTIES += media.settings.xml=/vendor/etc/media_profiles_sun.
 # Bit 7 skips CHECKER_MIALGO_SD, which traps while formatting its EV list.
 PRODUCT_PRODUCT_PROPERTIES += persist.vendor.camera.aiasd.CloseChecker=128
 
+# MiFace's secure camera uses TVMMink in the stock Trusted VM (OS4.0.5.0.XOCCNXM).
+PRODUCT_PACKAGES += \
+    product_vm-system_mountpoint \
+    vendor.qti.qvirt-service_rs \
+    qcrosvm
+
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/dada/product/firmware/vm-system/system.img:$(TARGET_COPY_OUT_PRODUCT)/firmware/vm-system/system.img \
+    vendor/xiaomi/dada/system_ext/etc/seccomp_policy/qcrosvm.policy:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/seccomp_policy/qcrosvm.policy
+
 PRODUCT_COPY_FILES += \
     $(HARDWARE_PATH)/network/disable-minetd.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/disable-minetd.rc
 
