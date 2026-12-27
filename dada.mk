@@ -7,6 +7,7 @@ IS_OFFICIAL := false
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/android_t_baseline.mk)
+$(call inherit-product, packages/modules/Virtualization/build/apex/product_packages.mk)
 $(call inherit-product, vendor/neoteric/target/product/neoteric-target.mk)
 
 PRODUCT_NAME := dada
