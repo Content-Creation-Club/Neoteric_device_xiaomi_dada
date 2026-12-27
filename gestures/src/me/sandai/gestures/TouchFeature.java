@@ -12,68 +12,55 @@ import android.util.Slog;
 import me.sandai.touchfeature.TouchClient;
 import me.sandai.touchfeature.TouchPanel;
 
-/** Replay fingerprint and double-tap requests on the gesture worker after a HAL restart. */
+/** Keep the latest gesture requests on the worker and replay them when the HAL registers. */
 final class TouchFeature {
-    private final Handler mHandler;
-    private final TouchClient mClient;
-    private final Runnable mRetry = this::apply;
+    private static final String TAG = "WakeGestures";
+    private TouchPanel mPanel;
     private boolean mFingerprint;
-    private boolean mDoubleTap;
-    private Boolean mAppliedFingerprint;
-    private Boolean mAppliedDoubleTap;
-    private int mRetryMs = 1000;
+    private Boolean mDoubleTap;
 
     TouchFeature(Handler handler) {
-        mHandler = handler;
-        mClient = new TouchClient(handler, () -> {
-            mAppliedFingerprint = null;
-            mAppliedDoubleTap = null;
-            apply();
-        });
-    }
-
-    void setFingerprintActive(boolean active) {
-        mFingerprint = active;
-        apply();
-    }
-
-    void setDoubleTap(boolean enabled) {
-        mDoubleTap = enabled;
-        apply();
-    }
-
-    private void apply() {
-        mHandler.removeCallbacks(mRetry);
         try {
-            TouchPanel panel = mClient.panel();
-            if (mAppliedFingerprint == null || mAppliedFingerprint != mFingerprint) {
-                // The vendor daemon owns physical contact and the sensor. Only gate the panel.
-                // Mode 41 is a command, not a readable mirror of the hardware state.
-                mAppliedFingerprint = null;
-                if (mFingerprint) {
-                    setMode(panel, FOD_ENABLE, true);
-                    setMode(panel, FOD_AUTH_STATE, true);
-                } else {
-                    setMode(panel, FOD_AUTH_STATE, false);
-                    setMode(panel, FOD_ENABLE, false);
-                }
-                mAppliedFingerprint = mFingerprint;
-            }
-            if (mAppliedDoubleTap == null || mAppliedDoubleTap != mDoubleTap) {
-                mAppliedDoubleTap = null;
-                setMode(panel, DOUBLE_TAP, mDoubleTap);
-                mAppliedDoubleTap = mDoubleTap;
-            }
-            mRetryMs = 1000;
-        } catch (RemoteException | RuntimeException e) {
-            if (mRetryMs == 1000) Slog.w("WakeGestures", "Touch mode update failed", e);
-            mHandler.postDelayed(mRetry, mRetryMs);
-            mRetryMs = Math.min(30000, mRetryMs * 2);
+            TouchClient.watch(handler, panel -> {
+                mPanel = panel;
+                applyFingerprint();
+                if (mDoubleTap != null) setMode(DOUBLE_TAP, mDoubleTap);
+            });
+        } catch (RemoteException | SecurityException e) {
+            Slog.w(TAG, "Cannot watch TouchFeature", e);
         }
     }
 
-    private static void setMode(TouchPanel panel, int mode, boolean enabled) throws RemoteException {
-        int status = panel.command(mode, enabled ? 1 : 0);
-        if (status != 0) throw new RemoteException("TouchFeature mode " + mode + ": " + status);
+    void setFingerprintActive(boolean active) {
+        if (mFingerprint == active) return;
+        mFingerprint = active;
+        if (mPanel != null) applyFingerprint();
+    }
+
+    private void applyFingerprint() {
+        // The vendor daemon owns physical contact. Enable the panel before authentication
+        // and release it even if the authentication command fails.
+        if (mFingerprint) {
+            if (setMode(FOD_ENABLE, true)) setMode(FOD_AUTH_STATE, true);
+        } else {
+            setMode(FOD_AUTH_STATE, false);
+            setMode(FOD_ENABLE, false);
+        }
+    }
+
+    boolean setDoubleTap(boolean enabled) {
+        mDoubleTap = enabled;
+        return mPanel == null || setMode(DOUBLE_TAP, enabled);
+    }
+
+    private boolean setMode(int mode, boolean enabled) {
+        try {
+            int status = mPanel.command(mode, enabled ? 1 : 0);
+            if (status == 0) return true;
+            Slog.w(TAG, "Touch mode " + mode + " rejected: " + status);
+        } catch (RemoteException | RuntimeException e) {
+            Slog.w(TAG, "Cannot set touch mode " + mode, e);
+        }
+        return false;
     }
 }

@@ -86,8 +86,7 @@ public final class WakeGestureService extends SystemService implements GestureDe
 
     @Override
     public boolean setDoubleTap(boolean enabled) {
-        mTouch.setDoubleTap(enabled);
-        return true; // TouchFeature retains the request and retries across HAL restarts.
+        return mTouch.setDoubleTap(enabled);
     }
 
     @Override
@@ -141,7 +140,7 @@ public final class WakeGestureService extends SystemService implements GestureDe
         public void onSensorChanged(SensorEvent event) {
             // An active on-change sensor replays its current value with its original timestamp.
             // Match the listener and bound delivery time, not the age of that value.
-            if (mCheck != this || event.sensor != mProximity || event.values.length == 0) return;
+            if (mCheck != this) return;
             boolean timely = SystemClock.elapsedRealtimeNanos() - mStarted
                     < PROXIMITY_TIMEOUT_MS * 1_000_000L;
             boolean far = event.values[0] >= Math.min(5f, mProximity.getMaximumRange());
