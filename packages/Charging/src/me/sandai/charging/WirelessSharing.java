@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.charging;
 
-import static me.sandai.charging.control.MiChargeClient.CONTROLS;
-
 import android.content.Context;
 import android.os.BatteryManager;
 
 import java.io.IOException;
+
+import me.sandai.charging.control.ChargingControls;
 
 final class WirelessSharing {
     private static final String MODE = "reverse_chg_mode";
@@ -16,7 +16,7 @@ final class WirelessSharing {
     private WirelessSharing() {}
 
     static boolean isEnabled() throws IOException {
-        return CONTROLS.isEnabled(MODE);
+        return ChargingControls.isEnabled(MODE);
     }
 
     static Boolean canShare(Context context) {
@@ -30,12 +30,12 @@ final class WirelessSharing {
         if (enabled && !Boolean.TRUE.equals(canShare(context))) {
             throw new IOException("Battery reserve");
         }
-        CONTROLS.setEnabled(MODE, enabled);
+        ChargingControls.setEnabled(MODE, enabled);
     }
 
     static int transferSummary() throws IOException {
         // The mode only arms the coil. MCA's reverse_charge_state reports actual transfer.
-        switch (CONTROLS.read("reverse_chg_state")) {
+        switch (ChargingControls.read("reverse_chg_state")) {
             case 4: // TRANSFER
                 return R.string.transferring;
             case 0: // OPEN

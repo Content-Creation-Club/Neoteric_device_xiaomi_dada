@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.charging;
 
-import static me.sandai.charging.control.MiChargeClient.CONTROLS;
-
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,14 +9,17 @@ import android.os.UserHandle;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.preference.Preference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+import com.android.settingslib.widget.SliderPreference;
 
 import java.io.IOException;
 import java.util.EnumSet;
 
+import me.sandai.charging.control.ChargingControls;
 import me.sandai.charging.control.ChargingControls.Vote;
 
 public final class ChargingActivity extends CollapsingToolbarBaseActivity {
@@ -36,34 +37,52 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
         }
     }
 
-    interface Change { void set(boolean value) throws IOException; }
+    interface Change<T> { void set(T value) throws IOException; }
 
     public static final class Page extends SettingsBasePreferenceFragment {
         private final Handler ui = new Handler(Looper.getMainLooper());
-        private final Runnable poll = () -> load(null, false);
+        private final Runnable poll = () -> load(null, null);
         private ChargingApplication app;
-        private SwitchPreferenceCompat limit, bypass, reverse;
+        private SliderPreference limit;
+        private SwitchPreferenceCompat bypass, quiet, reverse;
         private int generation;
 
         @Override public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             app = (ChargingApplication) requireActivity().getApplication();
             setPreferenceScreen(getPreferenceManager().createPreferenceScreen(requireContext()));
-            limit = toggle(R.string.limit, app::setLimit);
-            bypass = toggle(R.string.bypass, value -> CONTROLS.setVote(Vote.BYPASS, value));
+            limit = new SliderPreference(requireContext());
+            limit.setMin(70);
+            limit.setSliderIncrement(1);
+            limit.setValue(100);
+            limit.setShowSliderValue(true);
+            limit.setLabelFormater(value -> getString(R.string.percent, (int) value));
+            limit.setTextStart(R.string.limit_min);
+            limit.setTextEnd(R.string.limit_max);
+            limit.setOnPreferenceChangeListener((pref, next) -> {
+                load(app::setLimit, (Integer) next);
+                return true;
+            });
+            add(limit, R.string.limit);
+            bypass = toggle(R.string.bypass, value -> ChargingControls.setVote(Vote.BYPASS, value));
+            quiet = toggle(R.string.quiet, app::setQuiet);
             reverse = toggle(R.string.reverse, value -> WirelessSharing.setEnabled(app, value));
         }
 
-        private SwitchPreferenceCompat toggle(int title, Change change) {
-            SwitchPreferenceCompat p = new SwitchPreferenceCompat(requireContext());
+        private void add(Preference p, int title) {
             p.setPersistent(false);
             p.setTitle(title);
             p.setSummary(R.string.loading);
             p.setEnabled(false);
+            getPreferenceScreen().addPreference(p);
+        }
+
+        private SwitchPreferenceCompat toggle(int title, Change<Boolean> change) {
+            SwitchPreferenceCompat p = new SwitchPreferenceCompat(requireContext());
             p.setOnPreferenceChangeListener((pref, next) -> {
                 load(change, (Boolean) next);
                 return false;
             });
-            getPreferenceScreen().addPreference(p);
+            add(p, title);
             return p;
         }
 
@@ -78,7 +97,7 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
             super.onPause();
         }
 
-        private void load(Change change, boolean value) {
+        private <T> void load(Change<T> change, T value) {
             ui.removeCallbacks(poll);
             int token = ++generation;
             if (change != null) getPreferenceScreen().setEnabled(false);
@@ -107,7 +126,7 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
         private Runnable readCharging() {
             EnumSet<Vote> requested = null;
             try {
-                requested = CONTROLS.requestedVotes();
+                requested = ChargingControls.requestedVotes();
             } catch (IOException | RuntimeException e) {
                 Log.w(ChargingApplication.TAG, "Cannot read charge votes", e);
             }
@@ -130,12 +149,23 @@ public final class ChargingActivity extends CollapsingToolbarBaseActivity {
                 Log.w(ChargingApplication.TAG, "Cannot read wireless sharing", e);
             }
             final EnumSet<Vote> votes = requested;
+            final int percent = votes != null && !votes.contains(Vote.ENDURANCE)
+                    ? 100 : app.requestedLimit;
             final int summary = text;
             final Boolean on = sharing;
             final boolean canEnable = enough;
             return () -> {
-                vote(limit, R.string.limit_summary, Vote.LIMIT_80, votes);
+                limit.setEnabled(votes != null);
+                limit.setValue(percent);
+                if (votes == null) {
+                    limit.setSummary(R.string.votes_unavailable);
+                } else if (percent == 100) {
+                    limit.setSummary(R.string.limit_off);
+                } else {
+                    limit.setSummary(getString(R.string.limit_summary, percent, percent - 5));
+                }
                 vote(bypass, R.string.bypass_summary, Vote.BYPASS, votes);
+                vote(quiet, R.string.quiet_summary, Vote.WIRELESS_QUIET, votes);
                 reverse.setSummary(summary);
                 reverse.setChecked(Boolean.TRUE.equals(on));
                 reverse.setEnabled(on != null && (on || canEnable));

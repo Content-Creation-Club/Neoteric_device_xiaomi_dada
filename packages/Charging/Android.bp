@@ -6,6 +6,7 @@ android_app {
     static_libs: [
         "SettingsLibCollapsingToolbarBaseActivity",
         "SettingsLibSettingsTheme",
+        "SettingsLibSliderPreference",
         "androidx.preference_preference",
         "charging-controls",
     ],

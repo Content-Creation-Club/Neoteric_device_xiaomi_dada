@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package me.sandai.charging;
 
-import static me.sandai.charging.control.ChargingControls.Vote.LIMIT_80;
-import static me.sandai.charging.control.MiChargeClient.CONTROLS;
-
 import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -18,13 +15,18 @@ import android.util.Log;
 
 import java.io.IOException;
 
+import me.sandai.charging.control.ChargingControls;
+import me.sandai.charging.control.ChargingControls.Vote;
+
 public final class ChargingApplication extends Application {
     static final String TAG = "XiaomiCharging";
-    private static final String LIMIT_KEY = "limit80";
-    private final Runnable restore = this::restoreLimit;
+    private static final String LIMIT = "chargeLimit";
+    private static final String QUIET = "wirelessQuiet";
     private final Runnable protect = this::checkReserve;
     private SharedPreferences prefs;
     Handler worker;
+    // smart_chg reports the Endurance bit but not the requested percentage.
+    int requestedLimit;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -38,33 +40,48 @@ public final class ChargingApplication extends Application {
                 checkReserve();
             }
         }, new IntentFilter(Intent.ACTION_BATTERY_CHANGED), null, worker);
-        worker.post(restore);
+        worker.post(() -> {
+            requestedLimit = savedLimit();
+            if (requestedLimit < 100) restore(Vote.ENDURANCE, requestedLimit);
+            if (prefs.getBoolean(QUIET, false)) restore(Vote.WIRELESS_QUIET, 0);
+        });
     }
 
-    void setLimit(boolean enabled) throws IOException {
-        CONTROLS.setAndSaveVote(LIMIT_80, enabled, () -> saveLimit(enabled));
-        worker.removeCallbacks(restore);
+    private int savedLimit() {
+        return prefs.getInt(LIMIT, prefs.getBoolean("limit80", false) ? 80 : 100);
     }
 
-    private boolean saveLimit(boolean enabled) {
-        boolean previous = prefs.getBoolean(LIMIT_KEY, false);
-        boolean saved = false;
-        try {
-            saved = prefs.edit().putBoolean(LIMIT_KEY, enabled).commit();
-            return saved;
-        } finally {
-            // commit() changes the in-memory value even if the disk write fails.
-            if (!saved) prefs.edit().putBoolean(LIMIT_KEY, previous).apply();
+    void setLimit(int percent) throws IOException {
+        ChargingControls.setVote(Vote.ENDURANCE, percent < 100, percent);
+        requestedLimit = percent;
+        worker.removeCallbacksAndMessages(Vote.ENDURANCE);
+
+        int previous = savedLimit();
+        SharedPreferences.Editor edit = prefs.edit().remove("limit80");
+        if (!edit.putInt(LIMIT, percent).commit()) {
+            // commit() changes the in-memory preference even if the disk write fails.
+            edit.putInt(LIMIT, previous).apply();
+            throw new IOException("Cannot save charge limit");
         }
     }
 
-    // Only the limit survives a reboot. Bypass and sharing are session requests.
-    private void restoreLimit() {
+    void setQuiet(boolean enabled) throws IOException {
+        ChargingControls.setAndSaveVote(Vote.WIRELESS_QUIET, enabled, () -> {
+            worker.removeCallbacksAndMessages(Vote.WIRELESS_QUIET);
+            boolean previous = prefs.getBoolean(QUIET, false);
+            SharedPreferences.Editor edit = prefs.edit();
+            if (edit.putBoolean(QUIET, enabled).commit()) return true;
+            edit.putBoolean(QUIET, previous).apply();
+            return false;
+        });
+    }
+
+    private void restore(Vote vote, int value) {
         try {
-            if (prefs.getBoolean(LIMIT_KEY, false)) CONTROLS.setVote(LIMIT_80, true);
+            ChargingControls.setVote(vote, true, value);
         } catch (IOException | RuntimeException e) {
-            Log.w(TAG, "Cannot restore charge limit", e);
-            worker.postDelayed(restore, 30000);
+            Log.w(TAG, "Cannot restore " + vote, e);
+            worker.postDelayed(() -> restore(vote, value), vote, 30000);
         }
     }
 
