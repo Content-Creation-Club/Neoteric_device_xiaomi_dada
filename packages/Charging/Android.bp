@@ -1,0 +1,19 @@
+// Copyright (C) 2026 YorokobiMaster
+// SPDX-License-Identifier: Apache-2.0
+android_app {
+    name: "XiaomiCharging",
+    srcs: ["src/**/*.java"],
+    static_libs: [
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibSettingsTheme",
+        "SettingsLibSliderPreference",
+        "androidx.preference_preference",
+        "charging-controls",
+    ],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+}

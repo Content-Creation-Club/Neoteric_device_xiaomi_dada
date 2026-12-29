@@ -2,7 +2,7 @@
 LOCAL_PATH := $(call my-dir)
 
 ifeq ($(TARGET_DEVICE),dada)
-vendor_files := vendor/xiaomi/dada
+vendor_files := $(TARGET_DEVICE_DIR)/proprietary
 kernel_intermediates := $(call intermediates-dir-for,PACKAGING,sun_kernel)
 kleaf_bin := $(KERNEL_WORKSPACE)/bazel-bin
 built_gki := $(kleaf_bin)/common/kernel_aarch64

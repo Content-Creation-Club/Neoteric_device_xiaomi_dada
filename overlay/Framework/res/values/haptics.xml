@@ -1,0 +1,5 @@
+<resources>
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <bool name="config_keyboardVibrationSettingsSupported">true</bool>
+    <bool name="config_viewTouchScreenHapticScrollFeedbackEnabled">true</bool>
+</resources>

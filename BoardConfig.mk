@@ -14,7 +14,6 @@ BOARD_USES_METADATA_PARTITION := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 BOARD_AVB_ENABLE := true
-USE_XML_AUDIO_POLICY_CONF := 1
 
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
@@ -31,8 +30,10 @@ TARGET_COPY_OUT_ODM := odm
 TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
-include hardware/xiaomi/dada/BoardConfig.mk
+PRODUCT_PRIVATE_SEPOLICY_DIRS += $(TARGET_DEVICE_DIR)/sepolicy/product/private
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(TARGET_DEVICE_DIR)/sepolicy/system_ext/private
+include packages/apps/Pentas/sepolicy/sepolicy.mk
 
--include vendor/xiaomi/dada/BoardConfigVendor.mk
+-include $(TARGET_DEVICE_DIR)/proprietary/BoardConfigVendor.mk
 KERNEL_WORKSPACE ?= kernel/xiaomi/dada
 BUILD_BROKEN_SRC_DIR_RW_ALLOWLIST += $(realpath $(KERNEL_WORKSPACE))

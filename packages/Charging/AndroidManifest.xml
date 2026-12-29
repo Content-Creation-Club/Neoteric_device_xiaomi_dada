@@ -1,0 +1,33 @@
+<!-- Copyright (C) 2026 YorokobiMaster; SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="me.sandai.charging" android:sharedUserId="android.uid.system">
+
+    <!-- The retained vendor grants system_app access to MiCharge. -->
+    <application android:name=".ChargingApplication" android:allowBackup="false"
+        android:defaultToDeviceProtectedStorage="true" android:directBootAware="true"
+        android:persistent="true" android:label="@string/charging" android:supportsRtl="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <activity android:name=".ChargingActivity" android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:label="@string/charging">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.battery" />
+            <meta-data android:name="com.android.settings.group_key" android:value="power_usage_summary_category" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/charging_summary" />
+            <meta-data android:name="com.android.settings.order" android:value="16" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+        </activity>
+
+        <service
+            android:name="me.sandai.charging.control.GameBypassService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="me.sandai.charging.action.GAME_BYPASS" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

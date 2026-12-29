@@ -1,0 +1,3 @@
+# The stock daemon loops without its private netlink family. Disable it before class_start main.
+on init
+    stop minetd

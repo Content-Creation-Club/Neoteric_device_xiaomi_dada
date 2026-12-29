@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<thermal-profiles>
+    <!-- PowerKeeper assets/overlay/dada/local.config: thermal_group after ForegroundGroupListener precedence. -->
+    <foreground id="3" name="game" section="game">
+        com.HoYoverse.hkrpgoversea
+        com.activision.callofduty.shooter
+        com.activision.callofduty.warzone
+        com.catdaddy.nba2km
+        com.dts.freefiremax
+        com.ea.gp.fifamobile
+        com.gameloft.android.ANMP.GloftA8HM
+        com.gameloft.android.ANMP.GloftA9HM
+        com.garena.game.kgid
+        com.garena.game.kgsam
+        com.garena.game.kgth
+        com.garena.game.kgtw
+        com.garena.game.kgvn
+        com.garena.game.kgvntest
+        com.igg.android.lordsmobile
+        com.kiloo.subwaysurf
+        com.king.candycrushsaga
+        com.miHoYo.GenshinImpact
+        com.miHoYo.bh3.mi
+        com.miHoYo.bh3.uc
+        com.miHoYo.bh3global
+        com.miHoYo.enterprise.NGHSoD
+        com.miHoYo.hkrpg
+        com.miHoYo.hkrpg.bilibili
+        com.nautilus.RealCricket3D
+        com.nautilus.realcricket
+        com.netease.hyxd
+        com.netease.hyxd.mi
+        com.netmarble.penta
+        com.ngame.allstar.eu
+        com.ngame.allstar.in
+        com.pubg.newstate
+        com.roblox.client
+        com.studiowildcard.wardrumstudios.ark
+        com.studiowildcard.wardrumstudios.ark.ncr
+        com.supercell.clashofclans
+        com.t2ksports.nba2k18and
+        com.t2ksports.nba2k19and
+        com.tencent.tmgp.cf
+        com.tencent.tmgp.sgame
+        com.tencent.tmgp.sgamece
+        com.tencent.tmgp.speedmobile
+        com.tencent.tmgp.speedmobileEx
+        com.tgc.sky.android
+        com.ucool.heroesarena
+        jp.konami.pesam
+    </foreground>
+    <foreground id="6" name="pubg" section="game">
+        com.pubg.imobile
+        com.tencent.tmgp.pubgm
+        com.tencent.tmgp.pubgmhd
+        com.tencent.tmgp.pubgmhdce
+    </foreground>
+    <foreground id="10" name="game2" section="game">
+        com.epicgames.fortnite
+        com.huoshe.mndwdzz.mi
+        com.netease.dwrg
+        com.netease.dwrg.mi
+        com.netease.h48
+        com.netease.h48.mi
+        com.netease.lx12
+        com.netease.lx12.mi
+        com.netease.mrzh
+        com.netease.mrzh.mi
+        com.netease.onmyoji
+        com.netease.onmyoji.mi
+        com.protopop.brightridge
+        com.protopop.brightridge.shiba
+        com.pubg.krmobile
+        com.tencent.af
+        com.tencent.ig
+        com.tencent.igce
+        com.tencent.jkchess
+        com.tencent.lolm
+        com.tencent.tmgp.cod
+        com.tencent.tmgp.codty
+        com.tencent.tmgp.gnyx
+    </foreground>
+    <foreground id="7" name="camera" section="other">
+        com.android.camera
+        com.miui.gallery
+    </foreground>
+    <foreground id="4" name="evaluation" section="other">
+        android.test.app
+        cn.opda.android.activity
+        com.android.gputest
+        com.andromeda.androbench2
+        com.antutu.ABenchMark
+        com.antutu.ABenchMark.GL2
+        com.antutu.ABenchMark.lite
+        com.antutu.ABenchMark5
+        com.antutu.aibenchmark
+        com.antutu.benchmark.bench64
+        com.antutu.benchmark.full
+        com.antutu.tester
+        com.antutu.videobench
+        com.appems.hawkeye
+        com.appems.testonetest
+        com.aurorasoftworks.quadrant.ui.advanced
+        com.aurorasoftworks.quadrant.ui.standard
+        com.colola.mobiletest
+        com.cpuid.cpu_z
+        com.eembc.coremark
+        com.evozi.deviceid
+        com.finalwire.aida64
+        com.ft1gp
+        com.gamebench.metricscollector
+        com.glbenchmark.glbenchmark27
+        com.greenecomputing.linpack
+        com.huahua.test
+        com.ioncannon.cpuburn.gpugflops
+        com.ludashi.aibench
+        com.ludashi.benchmark
+        com.ludashi.benchmark2
+        com.music.videogame
+        com.myapp.dongxie_app1
+        com.primatelabs.geekbench
+        com.primatelabs.geekbench3
+        com.primatelabs.geekbench4.corporate
+        com.primatelabs.geekbench5
+        com.primatelabs.geekbench5.corporate
+        com.primatelabs.geekbench5c
+        com.primatelabs.geekbench6
+        com.primatelabs.geekbench6.corporate
+        com.qihoo360.ludashi.cooling
+        com.qrj.test
+        com.quicinc.vellamo
+        com.rightware.BasemarkOSII
+        com.shouji.cesupaofen
+        com.shoujijiance.zj
+        com.tyyj89.androidsuperinfo
+        com.uzywpq.cqlzahm
+        com.xidige.androidinfo
+        eu.chainfire.cfbench
+        eu.chainfire.perfmon
+        ioncannon.com.andspecmod
+        net.kishonti.gfxbench.gl.v40001.corporate
+        net.kishonti.gfxbench.v50100.corporate
+        net.kishonti.gfxbench.vulkan.v50000.corporate
+        net.kishonti.gfxbench.vulkan.v50005.corporate
+        org.benchmark.demo
+        org.zwanoo.android.speedtest
+        org.zwanoo.android.speedtest.china
+        rs.in.luka.android.pi
+        skynet.cputhrottlingtest
+        ws.j7uxli.a6urcd
+        ws.k6t2we.b4zyjdjv
+    </foreground>
+    <foreground id="5" name="class0" section="general">
+        app.mycountrydelight.in.countrydelight
+        cn.wps.moffice_eng
+        com.Dominos
+        com.UCMobile
+        com.adobe.reader
+        com.agoda.mobile.consumer
+        com.airbnb.android
+        com.alibaba.intl.android.apps.poseidon
+        com.amazon.atozm
+        com.amazon.kindle
+        com.amazon.mShop.android.shopping
+        com.amazon.sellermobile.android
+        com.android.browser
+        com.android.chrome
+        com.android.mms
+        com.android.vending
+        com.application.zomato
+        com.audible.application
+        com.axis.mobile
+        com.baidu.searchbox
+        com.baidu.searchbox.lite
+        com.baidu.tieba
+        com.bigbasket.mobileapp
+        com.bigwinepot.nwdn.international
+        com.booking
+        com.brave.browser
+        com.bsbportal.music
+        com.chrome.beta
+        com.cricbuzz.android
+        com.csam.icici.bank.imobile
+        com.cv.docscanner
+        com.discord
+        com.dream11.fantasy.cricket.football.kabaddi
+        com.dreamplug.androidapp
+        com.dubox.drive
+        com.duokan.reader
+        com.duolingo
+        com.eg.android.AlipayGphone
+        com.eterno
+        com.facebook.katana
+        com.facebook.lite
+        com.facebook.orca
+        com.flickr.android
+        com.flipkart.android
+        com.flipkart.shopsy
+        com.games24x7.my11circle.fantasycricket
+        com.google.android.apps.books
+        com.google.android.apps.docs
+        com.google.android.apps.googleassistant
+        com.google.android.apps.magazines
+        com.google.android.apps.messaging
+        com.google.android.apps.nbu.files
+        com.google.android.apps.nbu.paisa.user
+        com.google.android.apps.subscriptions.red
+        com.google.android.apps.tachyon
+        com.google.android.apps.translate
+        com.google.android.apps.youtube.creator
+        com.google.android.apps.youtube.music
+        com.google.android.gm
+        com.google.android.googlequicksearchbox
+        com.google.ar.lens
+        com.grofers.customerapp
+        com.imo.android.imoim
+        com.indeed.android.jobsearch
+        com.instagram.barcelona
+        com.instagram.lite
+        com.ixigo.train.ixitrain
+        com.jingdong.app.mall
+        com.jingyao.easybike
+        com.jio.media.jiobeats
+        com.jio.myjio
+        com.jpl.jiomart
+        com.linkedin.android
+        com.makemytrip
+        com.meesho.supply
+        com.mi.android.globalFileexplorer
+        com.mi.global.shop
+        com.microblink.photomath
+        com.microsoft.emmx
+        com.microsoft.office.outlook
+        com.microsoft.teams
+        com.miui.calculator
+        com.miui.fm
+        com.miui.player
+        com.miui.weather2
+        com.msf.angelmobile
+        com.mventus.selfcare.activity
+        com.myairtelapp
+        com.myntra.android
+        com.nextbillion.groww
+        com.nis.app
+        com.olx.southasia
+        com.opera.app.news
+        com.opera.browser
+        com.opera.mini.native
+        com.phdv.universal
+        com.phonepe.app
+        com.phonepe.app.business
+        com.pinterest
+        com.qidian.Int.reader
+        com.qidian.QDReader
+        com.quark.browser
+        com.quora.android
+        com.radio.pocketfm
+        com.rapido.passenger
+        com.reddit.frontpage
+        com.reglobe.cashify
+        com.ril.ajio
+        com.sbi.lotusintouch
+        com.sdu.didi.psnger
+        com.sgiggle.production
+        com.sina.weibo
+        com.snapchat.android
+        com.spotify.music
+        com.ss.android.article.lite
+        com.ss.android.article.news
+        com.ss.android.lark.kami
+        com.taobao.idlefish
+        com.taobao.taobao
+        com.tatadigital.tcp
+        com.tencent.android.qqdownloader
+        com.tencent.mm
+        com.tencent.mobileqq
+        com.tencent.mtt
+        com.tencent.news
+        com.theporter.android.customerapp
+        com.tinder
+        com.toi.reader.activities
+        com.truecaller
+        com.tumblr
+        com.twitter.android
+        com.vlv.aravali
+        com.whatsapp
+        com.whatsapp.w4b
+        com.whereismytrain.android
+        com.xiaomi.calendar
+        com.xiaomi.market
+        com.xiaomi.mi_care
+        com.xiaomi.mipicks
+        com.xiaomi.vipaccount
+        com.ximalaya.ting.android
+        com.xingin.xhs
+        com.xs.fm
+        com.xunmeng.pinduoduo
+        com.yahoo.mobile.client.android.mail
+        com.yandex.browser
+        com.zeptoconsumerapp
+        com.zerodha.kite3
+        com.zhihu.android
+        cris.org.in.prs.ima
+        grit.storytel.app
+        im.thebot.messenger
+        in.amazon.mShop.android.shopping
+        in.juspay.nammayatri
+        in.swiggy.android
+        music.disc.dj.mixer.music.mixer
+        net.one97.paytm
+        org.altruist.BajajExperia
+        org.mozilla.firefox
+        org.telegram.messenger
+        us.zoom.videomeetings
+    </foreground>
+    <foreground id="9" name="arvr" section="other">
+        com.futuremark.dmandroid.application
+    </foreground>
+    <foreground id="11" name="navigation" section="other">
+        com.MobileTicket
+        com.autonavi.minimap
+        com.baidu.BaiduMap
+        com.didi.es.psngr
+        com.fabernovel.ratp
+        com.google.android.apps.maps
+        com.google.android.apps.mapslite
+        com.gps.map.navigation.live.map.gss
+        com.mapswithme.maps.pro
+        com.mmi.maps
+        com.mtr.mtrmobile
+        com.olacabs.customer
+        com.olacabs.oladriver
+        com.rapido.rider
+        com.sdu.didi.gsui
+        com.tencent.map
+        com.tmri.app.main
+        com.ubercab
+        com.ubercab.driver
+        com.waze
+        in.swiggy.deliveryapp
+        rge.tech.usuarios
+    </foreground>
+    <foreground id="13" name="video" section="general">
+        air.tv.douyu.android
+        cn.cntv
+        com.amazon.avod.thirdpartyclient
+        com.amazon.minitv.android.app
+        com.babycloud.hanju
+        com.biomes.vanced
+        com.camerasideas.instashot
+        com.duowan.kiwi
+        com.duowan.mobile
+        com.eterno.shortvideos
+        com.google.android.apps.photos
+        com.google.android.apps.youtube.kids
+        com.google.android.videos
+        com.google.android.youtube
+        com.gotokeep.keep
+        com.graymatrix.did
+        com.hunantv.imgo.activity
+        com.instagram.android
+        com.jio.jioplay.tv
+        com.jio.media.ondemand
+        com.kuaishou.nebula
+        com.mast.status.video.edit
+        com.miui.mediaviewer
+        com.miui.video
+        com.mxtech.videoplayer.ad
+        com.nemo.vidmate
+        com.netflix.mediaclient
+        com.nexstreaming.app.kinemasterfree
+        com.next.innovation.takatak
+        com.pixlud.beautypluscam
+        com.playit.videoplayer
+        com.qiyi.video
+        com.qiyi.video.pad
+        com.smartapps.videodownloaderfortiktok
+        com.smile.gifmaker
+        com.sonyliv
+        com.ss.android.article.video
+        com.ss.android.ugc.aweme
+        com.ss.android.ugc.aweme.lite
+        com.ss.android.ugc.live
+        com.suntv.sunnxt
+        com.tencent.qqlive
+        com.tencent.videolite.android
+        com.video.fun.app
+        com.vido.particle.ly.lyrical.status.maker
+        com.youku.phone
+        in.mohalla.sharechat
+        in.mohalla.video
+        in.startv.hotstar
+        org.videolan.vlc
+        tv.danmaku.bili
+        tv.twitch.android.app
+        vinkle.video.editor
+    </foreground>
+    <foreground id="1" name="huanji" section="other">
+        com.google.android.apps.restore
+        com.hema.spottransfer
+        com.miui.huanji
+        com.qqwj.clonedata
+        com.tencent.qqpim
+        com.tencent.transfer
+        com.vivo.easyshare
+        com.xiaomi.midrop
+        share.sharekaro.pro
+        sharefiles.sharemusic.shareapps.filetransfer
+    </foreground>
+    <foreground id="14" name="demo" section="other">
+        com.xiaomi.mihomemanager
+    </foreground>
+    <camera-activities>
+        com.alipay.mobile.scan.as.main.MainCaptureActivity
+        com.baidu.homework.common.camera.CameraManyQuestionsActivity
+        com.baidu.searchbox.godeye.CodeScannerActivity
+        com.etao.feimagesearch.capture.CaptureActivity
+        com.fenbi.android.leo.imgsearch.sdk.activity.CheckCameraActivity
+        com.hellobike.platform.scan.v2.NewPlatformScanActivity
+        com.jd.lib.scan.lib.zxing.client.android.CaptureActivity
+        com.meituan.android.scan.NewArActivity
+        com.qingqikeji.blackhorse.BlackHorseActivity
+        com.sina.weibo.qrcode.CaptureActivity
+        com.ss.android.lark.qrcode.ui.QRCodeScanActivity
+        com.taobao.ma.ui.ScanActivity2
+        com.tencent.mm.plugin.scanner.ui.BaseScanUI
+        com.tencent.mobileqq.olympic.activity.ScanTorchActivity
+        com.xiaomi.scanner.app.ScanActivity
+        com.xunmeng.pinduoduo.activity.NewPageActivity
+    </camera-activities>
+    <!-- SpecialForegroundListener2, including the four arrays loaded at initialization. -->
+    <special id="1">
+        com.tencent.tmgp.sgame
+    </special>
+    <special id="2">
+        com.sina.weibo
+        com.ss.android.article.news
+        com.tencent.mm
+        com.tencent.mobileqq
+    </special>
+    <special id="3">
+        air.tv.douyu.android
+    </special>
+    <special id="4">
+        com.miHoYo.GenshinImpact
+        com.miHoYo.Yuanshen
+        com.miHoYo.cloudgames.ys
+        com.miHoYo.ys.bilibili
+        com.miHoYo.ys.mi
+        com.tencent.tmgp.dfm
+        com.tencent.tmgp.pubgmhd
+        com.tencent.tmgp.speedmobile
+    </special>
+    <special id="5">
+        com.jingdong.app.mall
+        com.sankuai.meituan
+        com.ss.android.ugc.aweme
+        com.taobao.taobao
+        com.xunmeng.pinduoduo
+    </special>
+    <floating id="1">com.tencent.mm</floating>
+    <floating id="2">com.alibaba.android.rimet</floating>
+    <floating id="3">com.tencent.mobileqq</floating>
+    <floating id="4">com.ss.android.lark</floating>
+    <floating id="5">com.tencent.wework</floating>
+    <camera-app>org.lineageos.aperture</camera-app>
+
+    <!-- CallSwitch targets for dada /odm/etc/setting.xml. -->
+    <switch group="game" normal="19" performance="18" />
+    <switch group="camera" normal="15" />
+
+    <!-- Curated user-selectable profiles on dada. -->
+    <profile id="0" section="general" table="normal" title="Default" title-zh="默认"
+        summary="Default scheduling policy, suitable for most apps"
+        summary-zh="默认调度策略，适用于大部分应用" />
+    <profile id="7" section="general" table="class0" title="Everyday apps" title-zh="日常应用"
+        summary="Designed for frequently used foreground apps"
+        summary-zh="为日常高频前台应用设计" />
+    <profile id="11" section="general" table="video" title="Video playback" title-zh="视频播放"
+        summary="Keeps extended video playback cooler and stable"
+        summary-zh="降低长时间视频播放的发热，并保持稳定" />
+    <profile id="19" section="game" table="mgame" title="Standard" title-zh="标准"
+        summary="Standard game thermal limits"
+        summary-zh="标准游戏温控策略" />
+    <profile id="18" section="game" table="tgame" title="Enhanced" title-zh="增强"
+        summary="Performance-mode game thermal limits without changing other apps"
+        summary-zh="使用性能模式的游戏温控策略，不影响其他应用" />
+    <profile id="6" section="other" table="nolimits" title="Evaluation" title-zh="跑分"
+        summary="Benchmark thermal limits with higher power use"
+        summary-zh="放宽跑分场景温控上限，可能增加耗电" />
+    <profile id="10" section="other" table="navigation" title="Navigation" title-zh="导航" />
+    <profile id="15" section="other" table="camera" title="Camera &amp; Gallery" title-zh="相机/相册" />
+    <profile id="5" section="other" table="phone" title="Voice calls" title-zh="通话" />
+    <profile id="14" section="other" table="videochat" title="Video calls" title-zh="视频通话" />
+    <profile id="1" section="other" table="huanji" title="Device transfer" title-zh="换机" />
+    <profile id="9" section="other" table="arvr" title="AR/VR" title-zh="AR/VR" />
+
+    <!-- Fold automatic backend-only profiles onto their base UI profile. -->
+    <display from="50" to="0" table="per-normal" />
+    <display from="57" to="7" table="per-class0" />
+    <display from="61" to="11" table="per-video" />
+    <display from="16" to="15" table="4k" />
+    <display from="17" to="15" table="4k" />
+    <display from="700" to="19" table="cgame" />
+    <display from="701" to="11" table="cclassvideo" />
+</thermal-profiles>

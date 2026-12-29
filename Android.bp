@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+
+soong_namespace {}
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+mkdir {
+    name: "product_vm-system_mountpoint",
+    dir: "vm-system",
+    product_specific: true,
+}
+
+java_library {
+    name: "wake-gestures",
+    srcs: [":wake-gestures-ambient"],
+    libs: ["services.core"],
+    static_libs: ["wake-gestures-core"],
+    system_ext_specific: true,
+    installable: true,
+}

@@ -1,0 +1,7 @@
+<resources>
+    <!-- Half the panel's 134px corner radius; keep the cutout and bar height intact. -->
+    <dimen name="rounded_corner_content_padding">67px</dimen>
+
+    <!-- UDFPS icon sizing uses micrometres per pixel at the panel's native xDpi. -->
+    <item name="pixel_pitch" type="dimen" format="float">55.25</item>
+</resources>

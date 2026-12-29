@@ -1,0 +1,2 @@
+# The stock camera provider reads cpuset cpus and cpu.shares for worker scheduling.
+allow hal_camera_server cgroup:file read;

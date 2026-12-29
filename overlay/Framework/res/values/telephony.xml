@@ -1,0 +1,16 @@
+<resources>
+    <bool name="config_hotswapCapable">true</bool>
+
+    <!-- Device capability only; the carrier still controls provisioning. -->
+    <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_wfc_ims_available">true</bool>
+    <!-- The QTI video media client stack is not part of this product. -->
+    <bool name="config_device_vt_available">false</bool>
+
+    <!-- The stock IWlanService supplies all three services and handles handover policy. -->
+    <string name="config_wlan_data_service_package" translatable="false">vendor.qti.iwlan</string>
+    <string name="config_wlan_network_service_package" translatable="false">vendor.qti.iwlan</string>
+    <string name="config_qualified_networks_service_package" translatable="false">vendor.qti.iwlan</string>
+    <bool name="config_enable_iwlan_handover_policy">false</bool>
+    <bool name="config_enhanced_iwlan_handover_check">false</bool>
+</resources>
