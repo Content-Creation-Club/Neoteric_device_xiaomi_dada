@@ -12,11 +12,10 @@ mkdir {
     product_specific: true,
 }
 
-java_library {
-    name: "wake-gestures",
-    srcs: [":wake-gestures-ambient"],
-    libs: ["services.core"],
-    static_libs: ["wake-gestures-core"],
-    system_ext_specific: true,
-    installable: true,
+prebuilt_etc {
+    name: "disable-turbo-preload.xml",
+    src: "configs/disable-turbo-preload.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+    overrides: ["TurboPrebuilt"],
 }

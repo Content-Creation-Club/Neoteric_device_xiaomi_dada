@@ -148,6 +148,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/permissions/privapp-permissions-velvet.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-velvet.xml
 
+# Drop Device Health Services so it cannot push modelId:12 over BrightnessMemory.
+PRODUCT_PACKAGES += disable-turbo-preload.xml
+
 PRODUCT_PACKAGES += OpenEUICC
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.xml
