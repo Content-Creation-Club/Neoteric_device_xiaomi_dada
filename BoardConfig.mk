@@ -32,6 +32,7 @@ TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
 PRODUCT_PRIVATE_SEPOLICY_DIRS += $(TARGET_DEVICE_DIR)/sepolicy/product/private
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(TARGET_DEVICE_DIR)/sepolicy/system_ext/private
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += hardware/touchfeature/sepolicy/private
 include packages/apps/Pentas/sepolicy/sepolicy.mk
 
 -include $(TARGET_DEVICE_DIR)/proprietary/BoardConfigVendor.mk

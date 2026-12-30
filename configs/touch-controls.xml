@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<touch-controls manualSampling="false">
+    <rate hz="240" superReport="0" />
+    <rate hz="300" superReport="1" />
+</touch-controls>

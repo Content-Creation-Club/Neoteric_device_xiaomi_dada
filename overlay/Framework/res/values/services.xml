@@ -8,6 +8,7 @@
         <item>me.sandai.wake.TapHandler</item>
     </string-array>
     <string-array name="config_deviceSpecificSystemServices" translatable="false">
+        <item>me.sandai.touchfeature.TouchFeatureService</item>
         <item>me.sandai.gestures.WakeGestureService</item>
         <item>me.sandai.thermal.server.ThermalProfilesService</item>
     </string-array>

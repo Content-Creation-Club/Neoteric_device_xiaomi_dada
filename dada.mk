@@ -13,6 +13,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/android_t_baseline.mk)
 $(call inherit-product, packages/modules/Virtualization/build/apex/product_packages.mk)
 $(call inherit-product, vendor/neoteric/target/product/neoteric-target.mk)
+$(call soong_config_set_bool,pentas,moment,true)
 
 PRODUCT_NAME := dada
 PRODUCT_DEVICE := dada
@@ -58,7 +59,6 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     ThermalProfilesApp \
-    DisplayProfilesApp \
     XiaomiCharging \
     LunarisDolby \
     PowerKeeperCompat
@@ -68,6 +68,8 @@ include $(QCOM_COMMON_PATH)/system/perf/qti-perf.mk
 # The workload classifier needs libtflite from vendor/perf/qti-perf.mk.
 PRODUCT_PACKAGES += libtflite
 
+$(call inherit-product, hardware/touchfeature/touchfeature.mk)
+
 PRODUCT_PACKAGES += dual-ambient-light brightness-memory wake-gestures thermal-profiles-service
 PRODUCT_SYSTEM_SERVER_JARS_EXTRA += \
     system_ext:dual-ambient-light \
@@ -76,6 +78,7 @@ PRODUCT_SYSTEM_SERVER_JARS_EXTRA += \
     system_ext:thermal-profiles-service
 
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/touch-controls.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/touch-controls.xml \
     $(LOCAL_PATH)/configs/thermal-profiles.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/thermal-profiles.xml \
     $(LOCAL_PATH)/display/dual_ambient_light.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/dual_ambient_light.xml \
     $(LOCAL_PATH)/display/brightness_memory.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/brightness_memory.xml \
